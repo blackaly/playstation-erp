@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>كافيه بلايستيشن</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="login-screen" id="loginScreen">
+      <section class="login-workspace">
+        <div class="login-context">
+          <div class="login-brand">
+            <span class="login-brand-mark">PS</span>
+            <div>
+              <strong data-i18n="appTitle">كافيه بلايستيشن</strong>
+              <small data-i18n="posSystem">نظام الكافيه</small>
+            </div>
+          </div>
+          <div class="login-status"><span></span><span data-i18n="systemReady">النظام جاهز لبدء الوردية</span></div>
+          <div class="login-preview" aria-hidden="true">
+            <div class="preview-station ready"><small>PS5</small><strong>Room 1</strong><span>READY</span></div>
+            <div class="preview-station active"><small>PS5</small><strong>VIP Room</strong><span>01:24:15</span></div>
+            <div class="preview-station paused"><small>PS4</small><strong>Room 3</strong><span>PAUSED</span></div>
+          </div>
+        </div>
+        <form class="login-panel" id="loginForm">
+          <img class="login-logo" src="/assets/raqmna-logo.png" alt="رقمنة" />
+          <div class="login-heading">
+            <span class="login-kicker" data-i18n="secureAccess">دخول آمن</span>
+            <h1 data-i18n="loginTitle">تسجيل الدخول</h1>
+            <p data-i18n="loginSubtitle">أدخل بيانات حسابك للوصول إلى النظام</p>
+          </div>
+          <label>
+            <span data-i18n="username">اسم المستخدم</span>
+            <div class="login-input"><span>◎</span><input id="loginUsername" autocomplete="username" required /></div>
+          </label>
+          <label>
+            <span data-i18n="password">كلمة المرور</span>
+            <div class="login-input"><span>●</span><input id="loginPassword" type="password" autocomplete="current-password" required /></div>
+          </label>
+          <p class="login-error hidden" id="loginError"></p>
+          <button class="primary login-submit"><span>→</span><span data-i18n="login">دخول</span></button>
+          <small class="login-footnote" data-i18n="authorizedOnly">مخصص للموظفين المصرح لهم فقط</small>
+        </form>
+      </section>
+    </main>
+
+    <header class="topbar hidden" id="topbar">
+      <div class="brand-row">
+        <button class="menu-button" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div>
+          <h1 data-i18n="appTitle">كافيه بلايستيشن</h1>
+          <p id="connection" data-i18n="connecting">جاري الاتصال...</p>
+        </div>
+      </div>
+      <div class="context-metrics">
+        <div class="context-stat">
+          <span data-i18n="activeShift">الوردية النشطة</span>
+          <strong id="shiftDuration">00:00:00</strong>
+        </div>
+        <div class="context-stat revenue-stat">
+          <span data-i18n="totalActiveRevenue">إجمالي الإيراد النشط</span>
+          <strong id="activeRevenue">EGP 0</strong>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="user-badge">
+          <strong id="currentUserName"></strong>
+          <small id="currentUserRole"></small>
+        </div>
+        <select id="languageSelect" aria-label="Language">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+        </select>
+        <div class="clock" id="clock"></div>
+        <button class="logout-button" id="logoutBtn" data-i18n="logout">خروج</button>
+      </div>
+    </header>
+
+    <div class="app-shell hidden" id="appShell">
+      <nav class="side-nav" id="sideNav" aria-label="Main navigation">
+        <div class="nav-brand"><span>PS</span><strong data-i18n="posSystem">نظام بلايستيشن كافيه</strong></div>
+        <button class="nav-link selected" data-page="dashboard"><span class="nav-icon">▦</span><span data-i18n="dashboard">لوحة التحكم</span></button>
+        <button class="nav-link" data-page="cafe"><span class="nav-icon">☕</span><span data-i18n="cafePos">نقطة بيع الكافيه</span></button>
+        <button class="nav-link" data-page="inventory"><span class="nav-icon">▤</span><span data-i18n="inventoryLedger">سجل المخزون</span></button>
+        <button class="nav-link" data-page="shiftInventory"><span class="nav-icon">≣</span><span data-i18n="shiftInventory">جرد الوردية</span></button>
+        <button class="nav-link" data-page="reports" data-owner-only><span class="nav-icon">◫</span><span data-i18n="shiftReports">تقارير الورديات</span></button>
+        <button class="nav-link" data-page="settings" data-owner-only><span class="nav-icon">⚙</span><span data-i18n="settings">الإعدادات</span></button>
+      </nav>
+
+      <main class="page page-dashboard selected" id="dashboardPage">
+        <section class="dashboard-layout">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 data-i18n="stationGrid">شبكة الأجهزة</h2>
+                <small id="stationSummary"></small>
+              </div>
+              <button id="refreshBtn" class="icon-command" title="Refresh">↻</button>
+            </div>
+            <div class="rooms" id="rooms" data-overflow-list></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="page page-settings" id="settingsPage" data-owner-only>
+        <section class="inventory-layout">
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="rooms">الغرف</h2>
+              <button id="newRoomBtn" data-i18n="addRoom">إضافة غرفة</button>
+            </div>
+            <div class="managed-rooms" id="managedRooms" data-overflow-list></div>
+          </section>
+          <section class="panel about-panel compact-about">
+            <img class="raqmna-logo" src="/assets/raqmna-logo.png" alt="رقمنة" />
+            <div class="about-copy">
+              <h2 data-i18n="aboutRaqmna">عن رقمنة</h2>
+              <p data-i18n="raqmnaDescription">رقمنة هي شركة برمجيات متخصصة في بناء حلول رقمية مبتكرة تساعد الشركات على إدارة أعمالها بكفاءة واحترافية.</p>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <main class="page page-cafe" id="cafePage">
+        <section class="inventory-layout">
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="sale">البيع</h2>
+              <strong id="saleTotal">EGP 0</strong>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Sale type">
+              <button class="tab selected" id="cashSaleTab" data-sale-type="cash" data-i18n="cashPayment">دفع نقدي</button>
+              <button class="tab" id="roomSaleTab" data-sale-type="room" data-i18n="addToRoom">إضافة إلى غرفة</button>
+            </div>
+            <label id="saleRoomField" class="hidden">
+              <span data-i18n="activeStation">الجهاز النشط</span>
+              <select id="saleSession"></select>
+            </label>
+            <div class="sale-products" id="saleProducts" data-overflow-list></div>
+            <div class="sale-cart" id="saleCart" data-overflow-list></div>
+            <div class="actions">
+              <button id="clearSaleBtn" data-i18n="clear">مسح</button>
+              <button class="primary" id="submitSaleBtn" data-i18n="submitSale">تأكيد البيع</button>
+            </div>
+          </section>
+          <section class="panel kitchen">
+            <div class="panel-head">
+              <h2 data-i18n="kitchen">المطبخ</h2>
+            </div>
+            <div id="orders" data-overflow-list></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="page page-inventory" id="inventoryPage">
+        <section class="inventory-layout">
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="inventory">المخزون</h2>
+              <button id="newProductBtn" data-i18n="addItem" data-owner-only>إضافة صنف</button>
+            </div>
+            <label class="inventory-search">
+              <span data-i18n="searchInventory">بحث المخزون</span>
+              <input id="inventorySearch" type="search" data-i18n-placeholder="searchInventoryPlaceholder" placeholder="اسم الصنف أو التصنيف أو SKU" />
+            </label>
+            <div class="tabs inventory-scope-tabs">
+              <button class="tab selected" type="button" data-inventory-scope="coffee" data-i18n="coffeeInventory">مخزون الكافيه</button>
+              <button class="tab" type="button" data-inventory-scope="store" data-i18n="storeInventory">المخزون العام</button>
+            </div>
+            <form class="category-form" id="categoryForm" data-owner-only>
+              <input id="categoryName" placeholder="تصنيف جديد" data-i18n-placeholder="newCategory" />
+              <button data-i18n="add">إضافة</button>
+            </form>
+            <div class="categories" id="categories" data-overflow-list></div>
+            <div class="products" id="products" data-overflow-list></div>
+          </section>
+          <section class="panel" data-owner-only>
+            <div class="panel-head">
+              <h2 data-i18n="ledger">حركة المخزون</h2>
+            </div>
+            <div class="ledger" id="ledger" data-overflow-list></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="page page-shift-inventory" id="shiftInventoryPage">
+        <section class="panel shift-inventory-panel">
+          <div class="panel-head">
+            <div>
+              <h2 data-i18n="shiftInventory">جرد الوردية</h2>
+              <small id="shiftInventoryStatus"></small>
+            </div>
+            <div class="actions">
+              <label class="inline-report-option">
+                <span data-i18n="activeSessions">الجلسات النشطة</span>
+                <select id="activeSessionReportMode">
+                  <option value="exclude" data-i18n="excludeActiveSessions">استبعاد الجلسات النشطة</option>
+                  <option value="include" data-i18n="includeActiveSessions">تضمينها كعنصر معلق</option>
+                </select>
+              </label>
+              <button id="startShiftBtn" class="primary" data-i18n="startShift">بدء وردية</button>
+              <button id="closeShiftBtn" class="danger" data-i18n="closeShift">إغلاق الوردية</button>
+              <button id="printShiftBtn" data-i18n="exportPdf">تصدير PDF</button>
+            </div>
+          </div>
+          <div id="shiftInventoryReport"></div>
+        </section>
+        <section class="panel" data-owner-only>
+          <div class="panel-head">
+            <h2 data-i18n="shiftHistory">سجل الورديات</h2>
+            <button id="exportFilteredShiftsBtn" data-i18n="exportFilteredPdf">تصدير النتائج PDF</button>
+          </div>
+          <form class="shift-report-filters" id="shiftReportFilters">
+            <label><span data-i18n="startDate">من تاريخ</span><input id="shiftFilterStartDate" type="date" /></label>
+            <label><span data-i18n="endDate">إلى تاريخ</span><input id="shiftFilterEndDate" type="date" /></label>
+            <label><span data-i18n="openingTimeFilter">وقت الفتح من</span><input id="shiftFilterOpeningTime" type="time" /></label>
+            <label><span data-i18n="closingTimeFilter">وقت الإغلاق إلى</span><input id="shiftFilterClosingTime" type="time" /></label>
+            <div class="actions">
+              <button class="primary" data-i18n="applyFilters">تطبيق</button>
+              <button type="button" id="resetShiftFiltersBtn" data-i18n="resetFilters">إعادة ضبط</button>
+            </div>
+          </form>
+          <div class="report-list" id="shiftHistory" data-overflow-list></div>
+        </section>
+      </main>
+
+      <main class="page page-reports" id="reportsPage" data-owner-only>
+        <section class="analytics-layout">
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="financialAnalytics">التحليلات المالية</h2>
+              <button id="refreshAnalyticsBtn" data-i18n="refresh">تحديث</button>
+            </div>
+            <div class="summary-grid" id="analyticsSummary"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="revenueSources">مصادر الإيراد</h2>
+            </div>
+            <div class="source-breakdown" id="sourceBreakdown"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="roomProfitability">ربحية الغرف</h2>
+            </div>
+            <div class="report-list" id="stationUtilization" data-overflow-list></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="consoleUtilization">استخدام الأجهزة</h2>
+            </div>
+            <div class="report-list" id="consoleUtilization" data-overflow-list></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="peakHours">ساعات الذروة</h2>
+            </div>
+            <div class="report-list" id="peakHours" data-overflow-list></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="dailyTrend">الاتجاه اليومي</h2>
+            </div>
+            <div class="trend-list" id="dailyTrend" data-overflow-list></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="weeklyTrend">الاتجاه الأسبوعي</h2>
+            </div>
+            <div class="trend-list" id="weeklyTrend" data-overflow-list></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="monthlyTrend">الاتجاه الشهري</h2>
+            </div>
+            <div class="trend-list" id="monthlyTrend" data-overflow-list></div>
+          </section>
+        </section>
+      </main>
+
+      <main class="page page-about" id="aboutPage">
+        <section class="about-layout">
+          <section class="panel about-panel">
+            <img class="raqmna-logo" src="/assets/raqmna-logo.png" alt="رقمنة" />
+            <div class="about-copy">
+              <h2 data-i18n="aboutRaqmna">عن رقمنة</h2>
+              <p data-i18n="raqmnaDescription">
+                رقمنة هي شركة برمجيات متخصصة في بناء حلول رقمية مبتكرة تساعد الشركات والمشروعات الصغيرة على إدارة أعمالها بكفاءة واحترافية.
+              </p>
+              <div class="about-points">
+                <div>
+                  <strong data-i18n="softwareDevelopment">تطوير البرمجيات</strong>
+                  <span data-i18n="softwareDevelopmentDesc">تطبيقات ويب وسطح مكتب مصممة حسب احتياج العمل.</span>
+                </div>
+                <div>
+                  <strong data-i18n="businessAutomation">أتمتة الأعمال</strong>
+                  <span data-i18n="businessAutomationDesc">تحويل العمليات اليومية إلى أنظمة سهلة وسريعة.</span>
+                </div>
+                <div>
+                  <strong data-i18n="digitalFuture">مستقبل رقمي</strong>
+                  <span data-i18n="digitalFutureDesc">حلول قابلة للتطوير لدعم نمو الشركات.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="startDialog">
+      <form method="dialog" class="dialog-body">
+        <h2 id="startTitle">بدء جلسة</h2>
+        <input type="hidden" id="startDeviceId" />
+        <label>
+          <span data-i18n="sessionTime">نوع الوقت</span>
+          <select id="sessionType">
+            <option value="open" data-i18n="openTime">وقت مفتوح</option>
+            <option value="limit" data-i18n="limitTime">وقت محدد</option>
+          </select>
+        </label>
+        <label id="durationField" class="hidden">
+          <span data-i18n="duration">المدة</span>
+          <input id="durationMinutes" type="number" min="1" step="1" value="120" />
+        </label>
+        <label>
+          <span data-i18n="playMode">نمط اللعب</span>
+          <select id="sessionMode">
+            <option value="single" data-i18n="singlePlayer">فردي (ذراعان)</option>
+            <option value="multi" data-i18n="multiplayer">جماعي (3-4 أذرع)</option>
+          </select>
+        </label>
+        <div class="rate-preview" id="ratePreview"></div>
+        <label>
+          <span data-i18n="notes">ملاحظات</span>
+          <input id="sessionNotes" placeholder="اختياري" data-i18n-placeholder="optional" />
+        </label>
+        <menu>
+          <button type="button" data-dialog-close="startDialog" data-i18n="cancel">إلغاء</button>
+          <button id="startSubmit" value="default" data-i18n="start">بدء</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="roomDialog">
+      <form method="dialog" class="dialog-body">
+        <h2 id="roomTitle">إضافة غرفة</h2>
+        <input type="hidden" id="roomId" />
+        <label>
+          <span data-i18n="roomName">اسم الغرفة</span>
+          <input id="roomName" required />
+        </label>
+        <label>
+          <span data-i18n="console">الجهاز</span>
+          <select id="roomConsoleType">
+            <option value="PS5">PS5</option>
+            <option value="PS4">PS4</option>
+            <option value="PS3">PS3</option>
+          </select>
+        </label>
+        <label class="checkbox-row">
+          <input id="roomIsVip" type="checkbox" />
+          <span data-i18n="vipRoom">غرفة VIP</span>
+        </label>
+        <label class="toggle-row">
+          <span>
+            <strong data-i18n="allowTotalOverride">السماح بتعديل إجمالي الجلسة</strong>
+            <small data-i18n="allowTotalOverrideHelp">يسمح بتعديل الإجمالي النهائي قبل إغلاق الحساب.</small>
+          </span>
+          <input id="roomAllowTotalOverride" type="checkbox" role="switch" />
+        </label>
+        <label>
+          <span data-i18n="singleHourlyRate">سعر الساعة للفردي</span>
+          <input id="roomSingleRate" type="number" min="0" step="0.1" required />
+        </label>
+        <label>
+          <span data-i18n="multiHourlyRate">سعر الساعة للجماعي</span>
+          <input id="roomMultiRate" type="number" min="0" step="0.1" required />
+        </label>
+        <menu>
+          <button type="button" data-dialog-close="roomDialog" data-i18n="cancel">إلغاء</button>
+          <button id="roomSubmit" value="default" data-i18n="save">حفظ</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="closeDialog">
+      <form method="dialog" class="dialog-body">
+        <h2 data-i18n="closeBillTitle">إغلاق الحساب</h2>
+        <input type="hidden" id="closeSessionId" />
+        <div class="bill-summary">
+          <span><small data-i18n="calculatedPlayCharge">تكلفة اللعب المحسوبة</small><strong id="closePlayCost"></strong></span>
+          <span><small data-i18n="cafe">الكافيه</small><strong id="closeCafeTotal"></strong></span>
+        </div>
+        <div class="discount-fields">
+          <label>
+            <span data-i18n="playDiscount">خصم البلايستيشن (%)</span>
+            <input id="closePlayDiscount" type="number" min="0" max="100" step="0.1" value="0.0" required />
+          </label>
+          <label>
+            <span data-i18n="cafeDiscount">خصم الكافيه (%)</span>
+            <input id="closeCafeDiscount" type="number" min="0" max="100" step="0.1" value="0.0" required />
+          </label>
+        </div>
+        <label>
+          <span data-i18n="finalTotal">الإجمالي النهائي</span>
+          <input id="closeTotalAmount" type="number" min="0" step="0.1" required />
+          <small id="closeOverrideHelp"></small>
+        </label>
+        <menu>
+          <button type="button" data-dialog-close="closeDialog" data-i18n="cancel">إلغاء</button>
+          <button id="closeSubmit" value="default" data-i18n="closeAndBill">إغلاق وحساب</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="shiftCountDialog">
+      <form method="dialog" class="dialog-body shift-count-dialog">
+        <h2 id="shiftCountTitle"></h2>
+        <p id="shiftCountHelp"></p>
+        <div class="shift-count-list" id="shiftCountList" data-overflow-list></div>
+        <label>
+          <span data-i18n="notes">ملاحظات</span>
+          <input id="shiftNotes" data-i18n-placeholder="optional" />
+        </label>
+        <menu>
+          <button type="button" data-dialog-close="shiftCountDialog" data-i18n="cancel">إلغاء</button>
+          <button id="shiftCountSubmit" class="primary" data-i18n="save">حفظ</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="productDialog">
+      <form method="dialog" class="dialog-body">
+        <h2 id="productTitle">إضافة صنف</h2>
+        <input type="hidden" id="productId" />
+        <label>
+          <span data-i18n="itemName">اسم الصنف</span>
+          <input id="productName" required />
+        </label>
+        <label>
+          <span data-i18n="category">التصنيف</span>
+          <select id="productCategory"></select>
+        </label>
+        <label>
+          <span data-i18n="inventoryType">نوع المخزون</span>
+          <select id="productInventoryScope">
+            <option value="coffee" data-i18n="coffeeInventory">مخزون الكافيه</option>
+            <option value="store" data-i18n="storeInventory">المخزون العام</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="costPrice">سعر التكلفة</span>
+          <input id="productCostPrice" type="number" min="0" step="0.1" required />
+        </label>
+        <label>
+          <span data-i18n="sellingPrice">سعر البيع</span>
+          <input id="productSellingPrice" type="number" min="0" step="0.1" required />
+        </label>
+        <label>
+          <span data-i18n="barcodeSku">باركود / SKU</span>
+          <input id="productSku" placeholder="اختياري" data-i18n-placeholder="optional" />
+        </label>
+        <label id="productStockField">
+          <span data-i18n="openingStock">رصيد افتتاحي</span>
+          <input id="productStock" type="number" min="0" step="1" value="0" />
+        </label>
+        <label>
+          <span data-i18n="lowStockAlert">تنبيه نقص المخزون</span>
+          <input id="productLowStockThreshold" type="number" min="0" step="1" value="5" />
+        </label>
+        <menu>
+          <button type="button" data-dialog-close="productDialog" data-i18n="cancel">إلغاء</button>
+          <button id="productSubmit" value="default" data-i18n="save">حفظ</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

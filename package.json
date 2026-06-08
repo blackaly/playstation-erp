@@ -1,0 +1,77 @@
+{
+  "name": "playstation-cafe",
+  "version": "0.1.0",
+  "private": true,
+  "author": "Raqmna Software House",
+  "description": "Local PlayStation cafe management system with sessions, cafe inventory, billing, and live dashboard updates.",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently \"npm:server\" \"npm:electron:client\"",
+    "server": "node scripts/run-electron-node.js backend/src/server.js",
+    "electron:client": "wait-on http://localhost:3030 && node scripts/run-electron.js --external-server",
+    "electron": "node scripts/run-electron.js",
+    "start": "node backend/src/server.js",
+    "check": "node --check backend/src/server.js && node --check electron/main.js && node --check frontend/src/app.js",
+    "verify:session-features": "ELECTRON_RUN_AS_NODE=1 electron scripts/verify-session-features.js",
+    "rebuild:native": "electron-builder install-app-deps",
+    "build:unpacked": "electron-builder install-app-deps && electron-builder --dir",
+    "build:win": "electron-builder install-app-deps && electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.9.1",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "electron": "^35.0.0",
+    "electron-builder": "^26.15.0",
+    "wait-on": "^8.0.2"
+  },
+  "build": {
+    "appId": "com.raqmna.playstationcafe",
+    "productName": "PlayStation Cafe POS",
+    "asar": true,
+    "npmRebuild": false,
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "node_modules/better-sqlite3/build/Release/better_sqlite3.node",
+        "to": "app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node"
+      }
+    ],
+    "files": [
+      "backend/**/*",
+      "electron/**/*",
+      "frontend/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PlayStation Cafe POS"
+    }
+  }
+}
