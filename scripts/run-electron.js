@@ -8,7 +8,11 @@ if (process.argv.includes("--external-server")) {
   env.PS_CAFE_EXTERNAL_SERVER = "1";
 }
 
-const child = spawn(electronPath, ["."], {
+const electronArgs = process.argv
+  .slice(2)
+  .filter((arg) => arg !== "--external-server");
+
+const child = spawn(electronPath, [".", ...electronArgs], {
   cwd: process.cwd(),
   env,
   stdio: "inherit"

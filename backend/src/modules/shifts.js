@@ -1,4 +1,5 @@
 const db = require("../database/db");
+const { getBill } = require("./billing");
 
 function getActiveShift(options = {}) {
   const shift = db.prepare(`
@@ -17,10 +18,15 @@ function listShifts(filters = {}) {
   return db.prepare(`
     SELECT sh.id, sh.status, sh.started_at, sh.ended_at, sh.notes,
       u.display_name AS employee_name, u.username, u.role,
-      COALESCE(SUM(CASE WHEN sic.difference_quantity < 0 THEN -sic.difference_quantity ELSE 0 END), 0) AS shortage_quantity
+      COALESCE(SUM(CASE
+        WHEN p.shift_inventory_group = 'operations' AND sic.difference_quantity < 0
+          THEN -sic.difference_quantity
+        ELSE 0
+      END), 0) AS shortage_quantity
     FROM shifts sh
     JOIN users u ON u.id = sh.user_id
     LEFT JOIN shift_inventory_counts sic ON sic.shift_id = sh.id
+    LEFT JOIN products p ON p.id = sic.product_id
     ${where}
     GROUP BY sh.id
     ORDER BY sh.started_at DESC, sh.id DESC
@@ -36,7 +42,12 @@ function startShift(userId, { counts, notes } = {}) {
   if (getActiveShift()) {
     throw Object.assign(new Error("Close the active shift before starting another shift"), { statusCode: 409 });
   }
-  const products = db.prepare("SELECT id, stock_count FROM products WHERE active = 1 ORDER BY id").all();
+  const products = db.prepare(`
+    SELECT id, stock_count
+    FROM products
+    WHERE active = 1 AND shift_inventory_group = 'operations'
+    ORDER BY id
+  `).all();
   const normalizedCounts = normalizeCounts(counts, products);
   const startedAt = new Date().toISOString();
 
@@ -73,7 +84,7 @@ function closeShift(shiftId, user, { counts } = {}) {
     SELECT p.id, p.stock_count
     FROM shift_inventory_counts sic
     JOIN products p ON p.id = sic.product_id
-    WHERE sic.shift_id = ?
+    WHERE sic.shift_id = ? AND p.shift_inventory_group = 'operations'
     ORDER BY p.id
   `).all(shiftId);
   const normalizedCounts = normalizeCounts(counts, products);
@@ -114,7 +125,7 @@ function closeShift(shiftId, user, { counts } = {}) {
   return getShiftReport(shiftId);
 }
 
-function getShiftReport(shiftId, { includeActiveSessions = false } = {}) {
+function getShiftReport(shiftId, { includeActiveSessions = true } = {}) {
   const shift = db.prepare(`
     SELECT sh.*, u.display_name AS employee_name, u.username, u.role
     FROM shifts sh
@@ -123,11 +134,11 @@ function getShiftReport(shiftId, { includeActiveSessions = false } = {}) {
   `).get(shiftId);
   if (!shift) return null;
   const items = db.prepare(`
-    SELECT sic.*, p.name, p.sku, p.inventory_scope, pc.name AS category_name
+    SELECT sic.*, p.name, p.sku, p.shift_inventory_group, pc.name AS category_name
     FROM shift_inventory_counts sic
     JOIN products p ON p.id = sic.product_id
     LEFT JOIN product_categories pc ON pc.id = p.category_id
-    WHERE sic.shift_id = ?
+    WHERE sic.shift_id = ? AND p.shift_inventory_group = 'operations'
     ORDER BY COALESCE(pc.name, 'Uncategorized'), p.name
   `).all(shiftId);
   if (shift.status === "active") {
@@ -152,8 +163,8 @@ function getShiftReport(shiftId, { includeActiveSessions = false } = {}) {
     ...shift,
     items,
     sessions,
-    completedSessionCount: sessions.filter((session) => !session.pending).length,
-    pendingSessionCount: sessions.filter((session) => session.pending).length,
+    sessionCount: sessions.length,
+    activeSessionCount: sessions.filter((session) => session.active).length,
     playstationRevenue: sessions.reduce((sum, session) => sum + (session.total || 0), 0),
     totalShortage: items.reduce((sum, item) => sum + Math.max(0, -(item.difference_quantity || 0)), 0),
     totalDifference: items.reduce((sum, item) => sum + (item.difference_quantity || 0), 0)
@@ -180,7 +191,8 @@ function getShiftSessions(shift, includeActiveSessions) {
       s.start_time,
       s.id
   `).all(boundary, shift.started_at, boundary).map((session) => {
-    const pending = !session.end_time || new Date(session.end_time) > new Date(boundary);
+    const active = session.status === "active";
+    const liveBill = active && includeActiveSessions ? getBill(session.id) : null;
     return {
       id: session.id,
       deviceId: session.device_id,
@@ -189,14 +201,14 @@ function getShiftSessions(shift, includeActiveSessions) {
       mode: session.mode,
       sessionType: session.session_type,
       startTime: session.start_time,
-      endTime: pending ? null : session.end_time,
-      pending,
-      playCost: pending ? null : session.final_play_cost || 0,
-      cafeTotal: pending ? null : Math.max(0, session.cafe_total || 0),
-      total: pending ? null : (session.final_play_cost || 0) + Math.max(0, session.cafe_total || 0),
+      endTime: active ? null : session.end_time,
+      active,
+      playCost: active ? liveBill?.playCost ?? 0 : session.final_play_cost || 0,
+      cafeTotal: active ? liveBill?.cafeTotal ?? 0 : Math.max(0, session.cafe_total || 0),
+      total: active ? liveBill?.total ?? 0 : (session.final_play_cost || 0) + Math.max(0, session.cafe_total || 0),
       revenueStatus: session.revenue_status || "included"
     };
-  }).filter((session) => includeActiveSessions || !session.pending);
+  }).filter((session) => includeActiveSessions || !session.active);
 }
 
 function getActiveShiftId() {
@@ -222,17 +234,35 @@ function normalizeCounts(counts, products) {
   return map;
 }
 
-function buildShiftFilters({ startDate, endDate, openingTime, closingTime, timezoneOffsetMinutes } = {}) {
+function buildShiftFilters({
+  startDate,
+  endDate,
+  openingStartDate,
+  openingEndDate,
+  closingStartDate,
+  closingEndDate,
+  openingTime,
+  closingTime,
+  timezoneOffsetMinutes
+} = {}) {
   const conditions = [];
   const params = [];
   const timezoneModifier = normalizeTimezoneOffset(timezoneOffsetMinutes);
-  if (startDate) {
+  if (startDate || openingStartDate) {
     conditions.push("datetime(sh.started_at) >= datetime(?)");
-    params.push(startDate);
+    params.push(startDate || openingStartDate);
   }
-  if (endDate) {
+  if (endDate || openingEndDate) {
     conditions.push("datetime(sh.started_at) <= datetime(?)");
-    params.push(endDate);
+    params.push(endDate || openingEndDate);
+  }
+  if (closingStartDate) {
+    conditions.push("sh.ended_at IS NOT NULL AND datetime(sh.ended_at) >= datetime(?)");
+    params.push(closingStartDate);
+  }
+  if (closingEndDate) {
+    conditions.push("sh.ended_at IS NOT NULL AND datetime(sh.ended_at) <= datetime(?)");
+    params.push(closingEndDate);
   }
   if (openingTime) {
     conditions.push("strftime('%H:%M', sh.started_at, ?) >= ?");

@@ -14,15 +14,38 @@ function listProducts({ includeCost = true } = {}) {
   return products.map(({ cost_price, ...product }) => product);
 }
 
-function listInventoryMovements(limit = 60) {
+function listInventoryMovements({ from, to, reason, productId, limit = 60 } = {}) {
+  const conditions = [];
+  const params = [];
+
+  if (from) {
+    conditions.push("date(im.created_at) >= date(?)");
+    params.push(from);
+  }
+  if (to) {
+    conditions.push("date(im.created_at) <= date(?)");
+    params.push(to);
+  }
+  if (reason && reason !== "all") {
+    conditions.push("im.reason = ?");
+    params.push(reason);
+  }
+  if (productId) {
+    conditions.push("im.product_id = ?");
+    params.push(Number(productId));
+  }
+
+  const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+
   return db.prepare(`
     SELECT im.*, p.name AS product_name, p.sku, pc.name AS category_name
     FROM inventory_movements im
     JOIN products p ON p.id = im.product_id
     LEFT JOIN product_categories pc ON pc.id = p.category_id
+    ${where}
     ORDER BY im.created_at DESC, im.id DESC
     LIMIT ?
-  `).all(Math.max(1, Math.min(Number(limit) || 60, 200)));
+  `).all(...params, Math.max(1, Math.min(Number(limit) || 60, 5000)));
 }
 
 function removeInventoryMovement(movementId) {
@@ -65,8 +88,8 @@ function removeCategory(categoryId) {
   return { removed: true, id: categoryId };
 }
 
-function createProduct({ name, categoryId, costPrice, sellingPrice, price, sku, stockCount, lowStockThreshold, inventoryScope }) {
-  const normalized = normalizeProductPayload({ name, categoryId, costPrice, sellingPrice, price, sku, stockCount, lowStockThreshold, inventoryScope });
+function createProduct({ name, categoryId, costPrice, sellingPrice, price, sku, stockCount, lowStockThreshold, shiftInventoryGroup }) {
+  const normalized = normalizeProductPayload({ name, categoryId, costPrice, sellingPrice, price, sku, stockCount, lowStockThreshold, shiftInventoryGroup });
   if (!Number.isInteger(normalized.stockCount) || normalized.stockCount < 0) {
     throw Object.assign(new Error("Invalid product payload"), { statusCode: 400 });
   }
@@ -74,7 +97,7 @@ function createProduct({ name, categoryId, costPrice, sellingPrice, price, sku, 
   validateCategory(normalized.categoryId);
 
   const result = db.prepare(`
-    INSERT INTO products (category_id, name, cost_price, price, sku, stock_count, low_stock_threshold, inventory_scope)
+    INSERT INTO products (category_id, name, cost_price, price, sku, stock_count, low_stock_threshold, shift_inventory_group)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     normalized.categoryId,
@@ -84,7 +107,7 @@ function createProduct({ name, categoryId, costPrice, sellingPrice, price, sku, 
     normalized.sku,
     normalized.stockCount,
     normalized.lowStockThreshold,
-    normalized.inventoryScope
+    normalized.shiftInventoryGroup
   );
   const activeShiftId = getActiveShiftId();
   if (activeShiftId) {
@@ -115,13 +138,13 @@ function updateProduct(productId, payload) {
     sku: payload.sku,
     stockCount: existing.stock_count,
     lowStockThreshold: payload.lowStockThreshold,
-    inventoryScope: payload.inventoryScope
+    shiftInventoryGroup: payload.shiftInventoryGroup
   });
   validateCategory(normalized.categoryId);
 
   db.prepare(`
     UPDATE products
-    SET category_id = ?, name = ?, cost_price = ?, price = ?, sku = ?, low_stock_threshold = ?, inventory_scope = ?
+    SET category_id = ?, name = ?, cost_price = ?, price = ?, sku = ?, low_stock_threshold = ?, shift_inventory_group = ?
     WHERE id = ?
   `).run(
     normalized.categoryId,
@@ -130,7 +153,7 @@ function updateProduct(productId, payload) {
     normalized.sellingPrice,
     normalized.sku,
     normalized.lowStockThreshold,
-    normalized.inventoryScope,
+    normalized.shiftInventoryGroup,
     productId
   );
 
@@ -173,6 +196,7 @@ function createOrder({ sessionId, items }) {
   if (!Number.isInteger(sessionId) || !Array.isArray(items) || items.length === 0) {
     throw Object.assign(new Error("Invalid order payload"), { statusCode: 400 });
   }
+  const normalizedItems = consolidateItems(items, "Invalid order item");
 
   const session = db.prepare("SELECT * FROM sessions WHERE id = ? AND status = 'active'").get(sessionId);
   if (!session) throw Object.assign(new Error("Active session not found"), { statusCode: 404 });
@@ -181,17 +205,10 @@ function createOrder({ sessionId, items }) {
     const orderResult = db.prepare("INSERT INTO cafe_orders (session_id) VALUES (?)").run(sessionId);
     const orderId = orderResult.lastInsertRowid;
 
-    for (const item of items) {
-      const quantity = item.quantity || 1;
-      if (!Number.isInteger(item.productId) || !Number.isInteger(quantity) || quantity <= 0) {
-        throw Object.assign(new Error("Invalid order item"), { statusCode: 400 });
-      }
-
+    for (const item of normalizedItems) {
+      const quantity = item.quantity;
       const product = db.prepare("SELECT * FROM products WHERE id = ? AND active = 1").get(item.productId);
       if (!product) throw Object.assign(new Error("Product not found"), { statusCode: 404 });
-      if (product.inventory_scope !== "coffee") {
-        throw Object.assign(new Error(`${product.name} is not a Coffee Inventory item`), { statusCode: 400 });
-      }
       if (product.stock_count < quantity) {
         throw Object.assign(new Error(`${product.name} is out of stock`), { statusCode: 409 });
       }
@@ -203,12 +220,89 @@ function createOrder({ sessionId, items }) {
         VALUES (?, ?, ?, 'sale', 'cafe_order', ?)
       `).run(product.id, getActiveShiftId(), -quantity, orderId);
       db.prepare(`
-        INSERT INTO cafe_order_items (order_id, product_id, name, quantity, unit_price, line_total)
-        VALUES (?, ?, ?, ?, ?, ?)
-      `).run(orderId, product.id, product.name, quantity, product.price, lineTotal);
+        INSERT INTO cafe_order_items (order_id, product_id, name, quantity, unit_price, line_total, cost_price)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(orderId, product.id, product.name, quantity, product.price, lineTotal, product.cost_price);
     }
 
     return getOrder(orderId);
+  });
+
+  return tx();
+}
+
+function returnSessionItem({ sessionId, productId, quantity = 1, unitPrice, itemName }) {
+  const normalizedSessionId = Number(sessionId);
+  const normalizedProductId = Number(productId);
+  const normalizedQuantity = Number(quantity);
+  const normalizedUnitPrice = Number(unitPrice);
+  const normalizedItemName = normalizeName(itemName);
+  if (
+    !Number.isInteger(normalizedSessionId) ||
+    !Number.isInteger(normalizedProductId) ||
+    !Number.isInteger(normalizedQuantity) ||
+    normalizedQuantity <= 0 ||
+    !Number.isInteger(normalizedUnitPrice) ||
+    normalizedUnitPrice < 0 ||
+    !normalizedItemName
+  ) {
+    throw Object.assign(new Error("Invalid returned item payload"), { statusCode: 400 });
+  }
+
+  const session = db.prepare("SELECT id FROM sessions WHERE id = ? AND status = 'active'").get(normalizedSessionId);
+  if (!session) throw Object.assign(new Error("Active session not found"), { statusCode: 404 });
+
+  const tx = db.transaction(() => {
+    const orderItems = db.prepare(`
+      SELECT coi.*
+      FROM cafe_order_items coi
+      JOIN cafe_orders co ON co.id = coi.order_id
+      WHERE co.session_id = ?
+        AND coi.product_id = ?
+        AND coi.unit_price = ?
+        AND coi.name = ?
+        AND co.status != 'cancelled'
+      ORDER BY coi.id DESC
+    `).all(normalizedSessionId, normalizedProductId, normalizedUnitPrice, normalizedItemName);
+    const availableQuantity = orderItems.reduce((sum, item) => sum + item.quantity, 0);
+    if (availableQuantity < normalizedQuantity) {
+      throw Object.assign(new Error("Returned quantity exceeds the quantity on the active bill"), { statusCode: 409 });
+    }
+
+    let remaining = normalizedQuantity;
+    const affectedOrderIds = new Set();
+    for (const item of orderItems) {
+      if (remaining === 0) break;
+      const returnedFromLine = Math.min(remaining, item.quantity);
+      const nextQuantity = item.quantity - returnedFromLine;
+      affectedOrderIds.add(item.order_id);
+      if (nextQuantity === 0) {
+        db.prepare("DELETE FROM cafe_order_items WHERE id = ?").run(item.id);
+      } else {
+        db.prepare("UPDATE cafe_order_items SET quantity = ?, line_total = unit_price * ? WHERE id = ?")
+          .run(nextQuantity, nextQuantity, item.id);
+      }
+      remaining -= returnedFromLine;
+    }
+
+    for (const orderId of affectedOrderIds) {
+      const remainingItems = db.prepare("SELECT COUNT(*) AS count FROM cafe_order_items WHERE order_id = ?").get(orderId).count;
+      if (remainingItems === 0) db.prepare("UPDATE cafe_orders SET status = 'cancelled' WHERE id = ?").run(orderId);
+    }
+
+    db.prepare("UPDATE products SET stock_count = stock_count + ? WHERE id = ?")
+      .run(normalizedQuantity, normalizedProductId);
+    db.prepare(`
+      INSERT INTO inventory_movements (product_id, shift_id, quantity, reason, reference_type, reference_id)
+      VALUES (?, ?, ?, 'customer_return', 'session', ?)
+    `).run(normalizedProductId, getActiveShiftId(), normalizedQuantity, normalizedSessionId);
+
+    return {
+      sessionId: normalizedSessionId,
+      productId: normalizedProductId,
+      quantity: normalizedQuantity,
+      bill: getBill(normalizedSessionId)
+    };
   });
 
   return tx();
@@ -240,23 +334,17 @@ function createCashSale({ paymentMethod, items }) {
   if (!Array.isArray(items) || items.length === 0) {
     throw Object.assign(new Error("Sale requires at least one item"), { statusCode: 400 });
   }
+  const normalizedItems = consolidateItems(items, "Invalid sale item");
 
   const tx = db.transaction(() => {
     const saleResult = db.prepare("INSERT INTO cash_sales (total, payment_method) VALUES (0, ?)").run(paymentMethod || "cash");
     const saleId = saleResult.lastInsertRowid;
     let total = 0;
 
-    for (const item of items) {
-      const quantity = item.quantity || 1;
-      if (!Number.isInteger(item.productId) || !Number.isInteger(quantity) || quantity <= 0) {
-        throw Object.assign(new Error("Invalid sale item"), { statusCode: 400 });
-      }
-
+    for (const item of normalizedItems) {
+      const quantity = item.quantity;
       const product = db.prepare("SELECT * FROM products WHERE id = ? AND active = 1").get(item.productId);
       if (!product) throw Object.assign(new Error("Product not found"), { statusCode: 404 });
-      if (product.inventory_scope !== "coffee") {
-        throw Object.assign(new Error(`${product.name} is not a Coffee Inventory item`), { statusCode: 400 });
-      }
       if (product.stock_count < quantity) {
         throw Object.assign(new Error(`${product.name} is out of stock`), { statusCode: 409 });
       }
@@ -269,9 +357,9 @@ function createCashSale({ paymentMethod, items }) {
         VALUES (?, ?, ?, 'cash_sale', 'cash_sale', ?)
       `).run(product.id, getActiveShiftId(), -quantity, saleId);
       db.prepare(`
-        INSERT INTO cash_sale_items (sale_id, product_id, name, quantity, unit_price, line_total)
-        VALUES (?, ?, ?, ?, ?, ?)
-      `).run(saleId, product.id, product.name, quantity, product.price, lineTotal);
+        INSERT INTO cash_sale_items (sale_id, product_id, name, quantity, unit_price, line_total, cost_price)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(saleId, product.id, product.name, quantity, product.price, lineTotal, product.cost_price);
     }
 
     db.prepare("UPDATE cash_sales SET total = ? WHERE id = ?").run(total, saleId);
@@ -330,7 +418,7 @@ function getProduct(productId) {
   `).get(productId);
 }
 
-function normalizeProductPayload({ name, categoryId, costPrice, sellingPrice, price, sku, stockCount, lowStockThreshold, inventoryScope }) {
+function normalizeProductPayload({ name, categoryId, costPrice, sellingPrice, price, sku, stockCount, lowStockThreshold, shiftInventoryGroup }) {
   const normalizedName = normalizeName(name);
   const normalizedCategoryId = categoryId === null || categoryId === "" || categoryId === undefined ? null : Number(categoryId);
   const normalizedCostPrice = Number(costPrice ?? 0);
@@ -338,7 +426,7 @@ function normalizeProductPayload({ name, categoryId, costPrice, sellingPrice, pr
   const normalizedStockCount = Number(stockCount);
   const normalizedLowStockThreshold = Number(lowStockThreshold ?? 5);
   const normalizedSku = sku ? String(sku).trim() : null;
-  const normalizedInventoryScope = inventoryScope === "store" ? "store" : "coffee";
+  const normalizedShiftInventoryGroup = shiftInventoryGroup === "normal" ? "normal" : "operations";
 
   if (
     !normalizedName ||
@@ -361,8 +449,21 @@ function normalizeProductPayload({ name, categoryId, costPrice, sellingPrice, pr
     sku: normalizedSku,
     stockCount: Number.isInteger(normalizedStockCount) ? normalizedStockCount : 0,
     lowStockThreshold: normalizedLowStockThreshold,
-    inventoryScope: normalizedInventoryScope
+    shiftInventoryGroup: normalizedShiftInventoryGroup
   };
+}
+
+function consolidateItems(items, errorMessage) {
+  const quantities = new Map();
+  for (const item of items) {
+    const productId = item.productId;
+    const quantity = item.quantity ?? 1;
+    if (!Number.isInteger(productId) || !Number.isInteger(quantity) || quantity <= 0) {
+      throw Object.assign(new Error(errorMessage), { statusCode: 400 });
+    }
+    quantities.set(productId, (quantities.get(productId) || 0) + quantity);
+  }
+  return [...quantities.entries()].map(([productId, quantity]) => ({ productId, quantity }));
 }
 
 function normalizeName(name) {
@@ -394,6 +495,7 @@ module.exports = {
   removeCategory,
   removeInventoryMovement,
   removeProduct,
+  returnSessionItem,
   updateCategory,
   updateProduct,
   updateOrderStatus

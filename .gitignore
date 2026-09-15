@@ -19,6 +19,8 @@ data/
 .env
 .env.*
 !.env.example
+.license-private.pem
+.license/
 
 # Logs and runtime files
 *.log

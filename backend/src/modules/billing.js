@@ -89,7 +89,7 @@ function getLimitState(session, now = new Date()) {
 function getBill(sessionId) {
   const session = db.prepare(`
     SELECT s.*, d.name AS device_name, d.type AS device_type, d.hourly_single_rate, d.hourly_multi_rate,
-      d.allow_total_override
+      d.allow_total_override, d.limit_total_override
     FROM sessions s
     JOIN devices d ON d.id = s.device_id
     WHERE s.id = ?
@@ -98,7 +98,8 @@ function getBill(sessionId) {
   if (!session) return null;
 
   const cafeItems = db.prepare(`
-    SELECT coi.name, SUM(coi.quantity) AS quantity, coi.unit_price, SUM(coi.line_total) AS total
+    SELECT coi.product_id AS productId, coi.name, SUM(coi.quantity) AS quantity,
+      coi.unit_price AS unitPrice, SUM(coi.line_total) AS total
     FROM cafe_order_items coi
     JOIN cafe_orders co ON co.id = coi.order_id
     WHERE co.session_id = ? AND co.status != 'cancelled'
@@ -132,6 +133,7 @@ function getBill(sessionId) {
     status: session.status,
     revenueStatus: session.revenue_status || "included",
     allowTotalOverride: Boolean(session.allow_total_override),
+    limitTotalOverride: Boolean(session.limit_total_override),
     calculatedPlayCost: session.calculated_play_cost ?? playCost,
     totalOverridden: Boolean(session.total_overridden),
     playDiscount,

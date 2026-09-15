@@ -1,6 +1,6 @@
 {
   "name": "playstation-cafe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "author": "Raqmna Software House",
   "description": "Local PlayStation cafe management system with sessions, cafe inventory, billing, and live dashboard updates.",
@@ -8,14 +8,18 @@
   "scripts": {
     "dev": "concurrently \"npm:server\" \"npm:electron:client\"",
     "server": "node scripts/run-electron-node.js backend/src/server.js",
-    "electron:client": "wait-on http://localhost:3030 && node scripts/run-electron.js --external-server",
+    "electron:client": "wait-on http://localhost:3030 && node scripts/run-electron.js --external-server --pos",
+    "electron:admin": "wait-on http://localhost:3030 && node scripts/run-electron.js --external-server --admin",
+    "dev:admin": "concurrently \"npm:server\" \"npm:electron:admin\"",
     "electron": "node scripts/run-electron.js",
     "start": "node backend/src/server.js",
     "check": "node --check backend/src/server.js && node --check electron/main.js && node --check frontend/src/app.js",
     "verify:session-features": "ELECTRON_RUN_AS_NODE=1 electron scripts/verify-session-features.js",
+    "license:keygen": "node scripts/license-keygen.js",
+    "license:generate": "node scripts/license-generate.js",
     "rebuild:native": "electron-builder install-app-deps",
     "build:unpacked": "electron-builder install-app-deps && electron-builder --dir",
-    "build:win": "electron-builder install-app-deps && electron-builder --win nsis --x64"
+    "build:win": "electron-builder install-app-deps --platform=win32 --arch=x64 && electron-builder --win nsis --x64"
   },
   "dependencies": {
     "better-sqlite3": "^11.9.1",

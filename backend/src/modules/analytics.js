@@ -85,7 +85,49 @@ function getCoffeeRevenue(start, end) {
   return roomOrders + cashSales;
 }
 
-function getStationUtilization() {
+// Shared billable-minutes expression: elapsed time minus paused time, floored at 1 minute
+// so a session that closed almost instantly still counts as having happened. Takes a
+// column prefix (e.g. "" or "s.") since callers reference the sessions table directly
+// or through an alias.
+function billableMinutesSql(prefix = "") {
+  return `CAST(SUM(CASE
+    WHEN (((julianday(${prefix}end_time) - julianday(${prefix}start_time)) * 24 * 60) - (COALESCE(${prefix}total_paused_seconds, 0) / 60.0)) < 1 THEN 1
+    ELSE (((julianday(${prefix}end_time) - julianday(${prefix}start_time)) * 24 * 60) - (COALESCE(${prefix}total_paused_seconds, 0) / 60.0))
+  END) AS INTEGER)`;
+}
+
+// Builds the optional date-range WHERE fragment shared by the session and cafe-order
+// subqueries below. Filtering is independent of machineType, which is applied separately
+// against the devices table so rooms with zero activity in range still appear.
+function buildDateRangeConditions(column, from, to, params) {
+  const conditions = [];
+  if (from) {
+    conditions.push(`date(${column}) >= date(?)`);
+    params.push(from);
+  }
+  if (to) {
+    conditions.push(`date(${column}) <= date(?)`);
+    params.push(to);
+  }
+  return conditions;
+}
+
+function getStationUtilization({ from, to, machineType = "all" } = {}) {
+  const sessionParams = [];
+  const sessionConditions = ["status = 'closed'", "revenue_status = 'included'",
+    ...buildDateRangeConditions("start_time", from, to, sessionParams)];
+
+  const cafeParams = [];
+  const cafeConditions = ["co.status != 'cancelled'", "s.revenue_status = 'included'",
+    ...buildDateRangeConditions("s.start_time", from, to, cafeParams)];
+
+  const deviceParams = [];
+  const deviceConditions = ["d.active = 1"];
+  if (machineType && machineType !== "all") {
+    deviceConditions.push("d.console_type = ?");
+    deviceParams.push(String(machineType).toUpperCase());
+  }
+
   return db.prepare(`
     SELECT
       d.id,
@@ -103,13 +145,10 @@ function getStationUtilization() {
       SELECT
         device_id,
         COUNT(*) AS session_count,
-        CAST(SUM(CASE
-          WHEN (((julianday(end_time) - julianday(start_time)) * 24 * 60) - (COALESCE(total_paused_seconds, 0) / 60.0)) < 1 THEN 1
-          ELSE (((julianday(end_time) - julianday(start_time)) * 24 * 60) - (COALESCE(total_paused_seconds, 0) / 60.0))
-        END) AS INTEGER) AS billable_minutes,
+        ${billableMinutesSql()} AS billable_minutes,
         SUM(final_play_cost) AS playstation_revenue
       FROM sessions
-      WHERE status = 'closed' AND revenue_status = 'included'
+      WHERE ${sessionConditions.join(" AND ")}
       GROUP BY device_id
     ) ps ON ps.device_id = d.id
     LEFT JOIN (
@@ -119,17 +158,32 @@ function getStationUtilization() {
         FROM cafe_order_items coi
         JOIN cafe_orders co ON co.id = coi.order_id
         JOIN sessions s ON s.id = co.session_id
-        WHERE co.status != 'cancelled' AND s.revenue_status = 'included'
+        WHERE ${cafeConditions.join(" AND ")}
         GROUP BY s.id, s.device_id
       )
       GROUP BY device_id
     ) cf ON cf.device_id = d.id
-    WHERE d.active = 1
+    WHERE ${deviceConditions.join(" AND ")}
     ORDER BY totalRevenue DESC, sessionCount DESC, d.name
-  `).all();
+  `).all(...sessionParams, ...cafeParams, ...deviceParams);
 }
 
-function getConsoleUtilization() {
+function getConsoleUtilization({ from, to, machineType = "all" } = {}) {
+  const sessionParams = [];
+  const sessionConditions = ["status = 'closed'", "revenue_status = 'included'",
+    ...buildDateRangeConditions("start_time", from, to, sessionParams)];
+
+  const cafeParams = [];
+  const cafeConditions = ["co.status != 'cancelled'", "s.revenue_status = 'included'",
+    ...buildDateRangeConditions("s.start_time", from, to, cafeParams)];
+
+  const deviceParams = [];
+  const deviceConditions = ["d.active = 1"];
+  if (machineType && machineType !== "all") {
+    deviceConditions.push("d.console_type = ?");
+    deviceParams.push(String(machineType).toUpperCase());
+  }
+
   return db.prepare(`
     SELECT
       d.console_type AS consoleType,
@@ -144,13 +198,10 @@ function getConsoleUtilization() {
       SELECT
         device_id,
         COUNT(*) AS session_count,
-        CAST(SUM(CASE
-          WHEN (((julianday(end_time) - julianday(start_time)) * 24 * 60) - (COALESCE(total_paused_seconds, 0) / 60.0)) < 1 THEN 1
-          ELSE (((julianday(end_time) - julianday(start_time)) * 24 * 60) - (COALESCE(total_paused_seconds, 0) / 60.0))
-        END) AS INTEGER) AS billable_minutes,
+        ${billableMinutesSql()} AS billable_minutes,
         SUM(final_play_cost) AS playstation_revenue
       FROM sessions
-      WHERE status = 'closed' AND revenue_status = 'included'
+      WHERE ${sessionConditions.join(" AND ")}
       GROUP BY device_id
     ) ps ON ps.device_id = d.id
     LEFT JOIN (
@@ -160,37 +211,65 @@ function getConsoleUtilization() {
         FROM cafe_order_items coi
         JOIN cafe_orders co ON co.id = coi.order_id
         JOIN sessions s ON s.id = co.session_id
-        WHERE co.status != 'cancelled' AND s.revenue_status = 'included'
+        WHERE ${cafeConditions.join(" AND ")}
         GROUP BY s.id, s.device_id
       )
       GROUP BY device_id
     ) cf ON cf.device_id = d.id
-    WHERE d.active = 1
+    WHERE ${deviceConditions.join(" AND ")}
     GROUP BY d.console_type
     ORDER BY totalRevenue DESC, sessionCount DESC
-  `).all();
+  `).all(...sessionParams, ...cafeParams, ...deviceParams);
 }
 
-function getPeakHours() {
+function getPeakHours({ from, to, machineType = "all" } = {}) {
+  const params = [];
+  const conditions = ["s.status = 'closed'", "s.revenue_status = 'included'",
+    ...buildDateRangeConditions("s.start_time", from, to, params)];
+  if (machineType && machineType !== "all") {
+    conditions.push("d.console_type = ?");
+    params.push(String(machineType).toUpperCase());
+  }
+
   return db.prepare(`
     SELECT
-      CAST(strftime('%w', start_time) AS INTEGER) AS weekday,
-      CAST(strftime('%H', start_time) AS INTEGER) AS hour,
+      CAST(strftime('%w', s.start_time) AS INTEGER) AS weekday,
+      CAST(strftime('%H', s.start_time) AS INTEGER) AS hour,
       COUNT(*) AS sessionCount,
-      CAST(SUM(CASE
-        WHEN (((julianday(end_time) - julianday(start_time)) * 24 * 60) - (COALESCE(total_paused_seconds, 0) / 60.0)) < 1 THEN 1
-        ELSE (((julianday(end_time) - julianday(start_time)) * 24 * 60) - (COALESCE(total_paused_seconds, 0) / 60.0))
-      END) AS INTEGER) AS billableMinutes,
-      SUM(final_play_cost) AS playstationRevenue
-    FROM sessions
-    WHERE status = 'closed' AND revenue_status = 'included'
+      ${billableMinutesSql("s.")} AS billableMinutes,
+      SUM(s.final_play_cost) AS playstationRevenue
+    FROM sessions s
+    JOIN devices d ON d.id = s.device_id
+    WHERE ${conditions.join(" AND ")}
     GROUP BY weekday, hour
     ORDER BY sessionCount DESC, playstationRevenue DESC
     LIMIT 12
-  `).all().map((row) => ({
+  `).all(...params).map((row) => ({
     ...row,
     label: `${weekdayName(row.weekday)} ${formatHour(row.hour)}`
   }));
+}
+
+// ── PlayStation utilization report (filterable, mirrors the other report modules) ──
+
+function getPlaystationUtilizationReport({ from, to, machineType = "all" } = {}) {
+  const stationUtilization = getStationUtilization({ from, to, machineType });
+  const consoleUtilization = getConsoleUtilization({ from, to, machineType });
+  const peakHours = getPeakHours({ from, to, machineType });
+
+  const summary = consoleUtilization.reduce((acc, row) => ({
+    totalRooms: acc.totalRooms + row.roomCount,
+    totalSessions: acc.totalSessions + row.sessionCount,
+    totalBillableMinutes: acc.totalBillableMinutes + row.billableMinutes,
+    totalPlaystationRevenue: acc.totalPlaystationRevenue + row.playstationRevenue,
+    totalCoffeeRevenue: acc.totalCoffeeRevenue + row.coffeeRevenue,
+    totalRevenue: acc.totalRevenue + row.totalRevenue
+  }), {
+    totalRooms: 0, totalSessions: 0, totalBillableMinutes: 0,
+    totalPlaystationRevenue: 0, totalCoffeeRevenue: 0, totalRevenue: 0
+  });
+
+  return { summary, stationUtilization, consoleUtilization, peakHours };
 }
 
 function weekdayName(day) {
@@ -248,5 +327,6 @@ function monthRange(now, offset) {
 }
 
 module.exports = {
-  getRevenueAnalytics
+  getRevenueAnalytics,
+  getPlaystationUtilizationReport
 };

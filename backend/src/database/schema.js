@@ -11,6 +11,7 @@ function migrate() {
       hourly_single_rate INTEGER NOT NULL,
       hourly_multi_rate INTEGER NOT NULL,
       allow_total_override INTEGER NOT NULL DEFAULT 0,
+      limit_total_override INTEGER NOT NULL DEFAULT 0,
       status TEXT NOT NULL DEFAULT 'available',
       active INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -62,7 +63,7 @@ function migrate() {
       sku TEXT UNIQUE,
       stock_count INTEGER NOT NULL DEFAULT 0,
       low_stock_threshold INTEGER NOT NULL DEFAULT 5,
-      inventory_scope TEXT NOT NULL DEFAULT 'coffee',
+      shift_inventory_group TEXT NOT NULL DEFAULT 'operations',
       active INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (category_id) REFERENCES product_categories(id)
@@ -178,6 +179,61 @@ function migrate() {
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- ── Purchase tracking ────────────────────────────────────────────────
+    -- Suppliers: vendors the cafe buys stock from
+    CREATE TABLE IF NOT EXISTS suppliers (
+      id   INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT    NOT NULL UNIQUE,
+      phone TEXT,
+      notes TEXT,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Purchase invoices: one record per delivery / visit from a supplier
+    CREATE TABLE IF NOT EXISTS purchase_invoices (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      supplier_id   INTEGER NOT NULL,
+      invoice_date  TEXT    NOT NULL, -- YYYY-MM-DD (date of purchase, no time)
+      notes         TEXT,
+      created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+    );
+
+    -- Line items on a purchase invoice
+    -- Supports bulk-to-piece conversion: e.g., 2 cartons × 24 pieces = 48 pieces
+    CREATE TABLE IF NOT EXISTS purchase_invoice_items (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      invoice_id      INTEGER NOT NULL,
+      product_id      INTEGER,          -- nullable: item may not exist in catalog yet
+      product_name    TEXT    NOT NULL, -- snapshot so renames don't distort history
+      purchased_unit  TEXT    NOT NULL, -- display label, e.g. "كرتون" / "طرد" / "قطعة"
+      items_per_unit  INTEGER NOT NULL DEFAULT 1, -- pieces per purchased unit
+      units_purchased INTEGER NOT NULL,           -- how many purchased units received
+      total_cost      INTEGER NOT NULL, -- full invoice cost for this line, stored in piasters (EGP × 100)
+      created_at      TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (invoice_id) REFERENCES purchase_invoices(id),
+      FOREIGN KEY (product_id) REFERENCES products(id)
+    );
+
+    -- ── Operating expenses ────────────────────────────────────────────────
+    -- Rent, salaries, utilities, and other recurring/one-off operating costs
+    CREATE TABLE IF NOT EXISTS expenses (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      category      TEXT    NOT NULL, -- 'rent' | 'salaries' | 'utilities' | 'other'
+      description   TEXT,
+      amount        INTEGER NOT NULL, -- piasters (EGP × 100), same convention as purchase_invoice_items.total_cost
+      expense_date  TEXT    NOT NULL, -- YYYY-MM-DD
+      created_by    INTEGER,
+      created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (created_by) REFERENCES users(id)
+    );
   `);
 
   addColumnIfMissing("sessions", "session_type", "TEXT NOT NULL DEFAULT 'open'");
@@ -197,15 +253,17 @@ function migrate() {
   addColumnIfMissing("products", "cost_price", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing("products", "sku", "TEXT");
   addColumnIfMissing("products", "low_stock_threshold", "INTEGER NOT NULL DEFAULT 5");
-  addColumnIfMissing("products", "inventory_scope", "TEXT NOT NULL DEFAULT 'coffee'");
+  addColumnIfMissing("products", "shift_inventory_group", "TEXT NOT NULL DEFAULT 'operations'");
+  addColumnIfMissing("cafe_order_items", "cost_price", "INTEGER NOT NULL DEFAULT 0");
+  addColumnIfMissing("cash_sale_items", "cost_price", "INTEGER NOT NULL DEFAULT 0");
   db.exec(`
     UPDATE products
-    SET inventory_scope = 'store'
-    WHERE inventory_scope NOT IN ('coffee', 'store')
+    SET shift_inventory_group = 'operations'
+    WHERE shift_inventory_group NOT IN ('operations', 'normal')
   `);
   db.exec(`
     UPDATE products
-    SET inventory_scope = 'store'
+    SET shift_inventory_group = 'normal'
     WHERE category_id IN (
       SELECT id FROM product_categories
       WHERE LOWER(name) LIKE '%accessor%'
@@ -218,6 +276,7 @@ function migrate() {
   addColumnIfMissing("devices", "is_vip", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing("devices", "active", "INTEGER NOT NULL DEFAULT 1");
   addColumnIfMissing("devices", "allow_total_override", "INTEGER NOT NULL DEFAULT 0");
+  addColumnIfMissing("devices", "limit_total_override", "INTEGER NOT NULL DEFAULT 0");
   db.exec(`
     UPDATE devices
     SET is_vip = 1

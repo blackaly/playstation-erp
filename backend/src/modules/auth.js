@@ -69,7 +69,7 @@ function getUserByToken(token) {
 function getSessionByToken(token) {
   if (!token) return null;
   const session = db.prepare(`
-    SELECT u.id, u.username, u.display_name, u.role, s.expires_at
+    SELECT u.id, u.username, u.display_name, u.role, u.active, u.created_at, s.expires_at
     FROM auth_sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ?
@@ -80,16 +80,97 @@ function getSessionByToken(token) {
 }
 
 function createUser({ username, displayName, password, role }) {
-  const normalizedUsername = String(username || "").trim().toLowerCase();
-  const normalizedDisplayName = String(displayName || "").trim();
-  if (!normalizedUsername || !normalizedDisplayName || String(password || "").length < 6 || !ROLES.has(role)) {
-    throw Object.assign(new Error("Invalid user payload"), { statusCode: 400 });
-  }
+  const { normalizedUsername, normalizedDisplayName, normalizedRole } = normalizeUserPayload({ username, displayName, role });
+  validatePassword(password, true);
   const result = db.prepare(`
     INSERT INTO users (username, display_name, password_hash, role)
     VALUES (?, ?, ?, ?)
-  `).run(normalizedUsername, normalizedDisplayName, hashPassword(password), role);
+  `).run(normalizedUsername, normalizedDisplayName, hashPassword(password), normalizedRole);
   return publicUser(db.prepare("SELECT * FROM users WHERE id = ?").get(result.lastInsertRowid));
+}
+
+function listUsers() {
+  return db.prepare(`
+    SELECT id, username, display_name, role, active, created_at
+    FROM users
+    WHERE active = 1
+    ORDER BY role DESC, display_name, id
+  `).all().map(publicUser);
+}
+
+function updateUser(userId, payload, { actorId, currentToken } = {}) {
+  const existing = getActiveUser(userId);
+  const { normalizedUsername, normalizedDisplayName, normalizedRole } = normalizeUserPayload({
+    username: payload.username ?? existing.username,
+    displayName: payload.displayName ?? existing.display_name,
+    role: payload.role ?? existing.role
+  });
+  if (existing.id === actorId && normalizedRole !== "owner") {
+    throw Object.assign(new Error("You cannot change your own owner role"), { statusCode: 409 });
+  }
+  if (existing.role === "owner" && normalizedRole !== "owner") ensureAnotherOwner(existing.id);
+
+  const password = payload.password === undefined || payload.password === null ? "" : String(payload.password);
+  validatePassword(password, false);
+  const passwordHash = password ? hashPassword(password) : existing.password_hash;
+  db.prepare(`
+    UPDATE users
+    SET username = ?, display_name = ?, role = ?, password_hash = ?
+    WHERE id = ? AND active = 1
+  `).run(normalizedUsername, normalizedDisplayName, normalizedRole, passwordHash, existing.id);
+
+  if (password) revokeUserSessions(existing.id, existing.id === actorId ? currentToken : null);
+  return publicUser(getActiveUser(existing.id));
+}
+
+function removeUser(userId, actorId) {
+  const existing = getActiveUser(userId);
+  if (existing.id === actorId) {
+    throw Object.assign(new Error("You cannot delete your own account"), { statusCode: 409 });
+  }
+  if (existing.role === "owner") ensureAnotherOwner(existing.id);
+  const tx = db.transaction(() => {
+    db.prepare("UPDATE users SET active = 0 WHERE id = ?").run(existing.id);
+    db.prepare("DELETE FROM auth_sessions WHERE user_id = ?").run(existing.id);
+  });
+  tx();
+  return { removed: true, id: existing.id };
+}
+
+function getActiveUser(userId) {
+  const user = db.prepare("SELECT * FROM users WHERE id = ? AND active = 1").get(userId);
+  if (!user) throw Object.assign(new Error("User not found"), { statusCode: 404 });
+  return user;
+}
+
+function ensureAnotherOwner(excludedUserId) {
+  const count = db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'owner' AND active = 1 AND id != ?").get(excludedUserId).count;
+  if (count === 0) throw Object.assign(new Error("At least one active owner account is required"), { statusCode: 409 });
+}
+
+function revokeUserSessions(userId, preservedToken = null) {
+  if (!preservedToken) {
+    db.prepare("DELETE FROM auth_sessions WHERE user_id = ?").run(userId);
+    return;
+  }
+  db.prepare("DELETE FROM auth_sessions WHERE user_id = ? AND token_hash != ?").run(userId, tokenHash(preservedToken));
+}
+
+function normalizeUserPayload({ username, displayName, role }) {
+  const normalizedUsername = String(username || "").trim().toLowerCase();
+  const normalizedDisplayName = String(displayName || "").trim();
+  const normalizedRole = String(role || "").trim().toLowerCase();
+  if (!normalizedUsername || !normalizedDisplayName || !ROLES.has(normalizedRole)) {
+    throw Object.assign(new Error("Invalid user payload"), { statusCode: 400 });
+  }
+  return { normalizedUsername, normalizedDisplayName, normalizedRole };
+}
+
+function validatePassword(password, required) {
+  const normalized = String(password || "");
+  if ((required && normalized.length < 6) || (!required && normalized && normalized.length < 6)) {
+    throw Object.assign(new Error("Password must contain at least 6 characters"), { statusCode: 400 });
+  }
 }
 
 function bearerToken(req) {
@@ -102,7 +183,9 @@ function publicUser(user) {
     id: user.id,
     username: user.username,
     displayName: user.display_name,
-    role: user.role
+    role: user.role,
+    active: Boolean(user.active),
+    createdAt: user.created_at
   };
 }
 
@@ -112,7 +195,10 @@ module.exports = {
   getSessionByToken,
   getUserByToken,
   hashPassword,
+  listUsers,
   login,
   logout,
+  removeUser,
+  updateUser,
   requireRole
 };

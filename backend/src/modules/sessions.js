@@ -5,6 +5,9 @@ const AVAILABLE_DEVICE_STATUSES = new Set(["available", "maintenance", "offline"
 const PLAY_MODES = new Set(["single", "multi"]);
 const SESSION_TYPES = new Set(["open", "limit"]);
 const CONSOLE_TYPES = new Set(["PS3", "PS4", "PS5"]);
+// Maximum a session's total may be adjusted away from its calculated value when
+// a device has "limit total override" enabled, in piasters (2.5 EGP).
+const TOTAL_OVERRIDE_MAX_DELTA = 250;
 
 function listDevices() {
   const devices = db.prepare("SELECT * FROM devices WHERE active = 1 ORDER BY id").all();
@@ -25,8 +28,8 @@ function listDevices() {
 function createDevice(payload) {
   const normalized = normalizeDevicePayload(payload);
   const result = db.prepare(`
-    INSERT INTO devices (name, type, console_type, is_vip, hourly_single_rate, hourly_multi_rate, allow_total_override, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, 'available')
+    INSERT INTO devices (name, type, console_type, is_vip, hourly_single_rate, hourly_multi_rate, allow_total_override, limit_total_override, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'available')
   `).run(
     normalized.name,
     formatDeviceType(normalized),
@@ -34,7 +37,8 @@ function createDevice(payload) {
     normalized.isVip ? 1 : 0,
     normalized.hourlySingleRate,
     normalized.hourlyMultiRate,
-    normalized.allowTotalOverride ? 1 : 0
+    normalized.allowTotalOverride ? 1 : 0,
+    normalized.limitTotalOverride ? 1 : 0
   );
   return listDevices().find((device) => device.id === result.lastInsertRowid);
 }
@@ -47,7 +51,7 @@ function updateDevice(deviceId, payload) {
   db.prepare(`
     UPDATE devices
     SET name = ?, type = ?, console_type = ?, is_vip = ?, hourly_single_rate = ?, hourly_multi_rate = ?,
-        allow_total_override = ?
+        allow_total_override = ?, limit_total_override = ?
     WHERE id = ?
   `).run(
     normalized.name,
@@ -57,6 +61,7 @@ function updateDevice(deviceId, payload) {
     normalized.hourlySingleRate,
     normalized.hourlyMultiRate,
     normalized.allowTotalOverride ? 1 : 0,
+    normalized.limitTotalOverride ? 1 : 0,
     deviceId
   );
   return listDevices().find((device) => device.id === deviceId);
@@ -146,8 +151,12 @@ function closeSession(sessionId, { excludeRevenue = false, totalAmount, playDisc
     if (!Number.isInteger(totalAmount) || totalAmount < discountedCafeTotal) {
       throw Object.assign(new Error("Final total must be a whole amount at least equal to the cafe total"), { statusCode: 400 });
     }
+    const naturalTotal = calculatedPlayCost - playDiscount + discountedCafeTotal;
+    if (device.limit_total_override && Math.abs(totalAmount - naturalTotal) > TOTAL_OVERRIDE_MAX_DELTA) {
+      throw Object.assign(new Error(`Total adjustment cannot exceed ±${(TOTAL_OVERRIDE_MAX_DELTA / 100).toFixed(2)} EGP`), { statusCode: 400 });
+    }
     finalPlayCost = totalAmount - discountedCafeTotal;
-    totalOverridden = totalAmount !== calculatedPlayCost - playDiscount + discountedCafeTotal;
+    totalOverridden = totalAmount !== naturalTotal;
   }
   const totalPausedSeconds = session.is_paused && session.paused_at
     ? session.total_paused_seconds + Math.floor((new Date(endTime).getTime() - new Date(session.paused_at).getTime()) / 1000)
@@ -310,7 +319,7 @@ function updateDeviceStatus(deviceId, status) {
   return listDevices().find((item) => item.id === deviceId);
 }
 
-function normalizeDevicePayload({ name, consoleType, isVip, hourlySingleRate, hourlyMultiRate, allowTotalOverride }) {
+function normalizeDevicePayload({ name, consoleType, isVip, hourlySingleRate, hourlyMultiRate, allowTotalOverride, limitTotalOverride }) {
   const normalizedName = name ? String(name).trim() : "";
   const normalizedConsoleType = String(consoleType || "").trim().toUpperCase();
   const normalizedSingleRate = Number(hourlySingleRate);
@@ -332,6 +341,7 @@ function normalizeDevicePayload({ name, consoleType, isVip, hourlySingleRate, ho
     consoleType: normalizedConsoleType,
     isVip: Boolean(isVip),
     allowTotalOverride: Boolean(allowTotalOverride),
+    limitTotalOverride: Boolean(limitTotalOverride),
     hourlySingleRate: normalizedSingleRate,
     hourlyMultiRate: normalizedMultiRate
   };
