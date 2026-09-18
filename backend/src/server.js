@@ -26,7 +26,16 @@ realtime.initRealtime(server);
 
 app.use(cors());
 app.use(express.json({ limit: "5mb" }));
-app.use(express.static(STATIC_DIR));
+// Without an explicit Cache-Control, browsers fall back to heuristic caching and
+// treat these files as fresh for roughly 10% of their age. On an app whose assets
+// are months old that means updates can go unseen for days, so require a
+// revalidation on every request instead.
+app.use(express.static(STATIC_DIR, {
+  etag: true,
+  setHeaders(res) {
+    res.setHeader("Cache-Control", "no-cache");
+  }
+}));
 
 function asyncRoute(handler) {
   return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
