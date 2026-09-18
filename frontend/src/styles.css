@@ -6127,19 +6127,6 @@ body:not([data-app-theme="light"]).shift-active #shiftDuration {
   color: #9fdcff;
 }
 
-body:not([data-app-theme="light"]) #closeShiftBtn {
-  background: none;
-  border-color: #4a2b30;
-  color: #f19a9a;
-  font-weight: 500;
-}
-
-body:not([data-app-theme="light"]) #closeShiftBtn:hover {
-  background: #26171a;
-  border-color: #6b3b42;
-  color: #ffb3b3;
-}
-
 /* ══════════════════════════════════════════════════════════════════════
    Structure, shared by both themes
    The block above scopes to the dark theme because it carries colour.
@@ -6322,17 +6309,6 @@ body[data-app-theme="light"] .category-chip .chip-remove:hover {
 body[data-app-theme="light"].shift-active .context-stat:first-child {
   border-color: #9fcde0;
   background: #eaf6fb;
-}
-
-body[data-app-theme="light"] #closeShiftBtn {
-  background: none;
-  border-color: #f1b7b2;
-  color: #b42318;
-}
-
-body[data-app-theme="light"] #closeShiftBtn:hover {
-  background: #fff1f0;
-  border-color: #e59790;
 }
 
 /* The appearance toggle is a nav row like any other, so it takes no
@@ -6699,4 +6675,67 @@ body[data-app-theme="light"] .low-stock-button {
   background: #fff;
   border-color: #f1b7b2;
   color: var(--ink);
+}
+
+/* ── Shift actions: solid fills in both themes ──────────────────────────
+   Earlier theme-scoped rules outranked the flat treatment above and kept
+   these as outlines, so state them here at matching specificity. */
+
+body:not([data-app-theme="light"]) button.primary,
+body[data-app-theme="light"] button.primary,
+body:not([data-app-theme="light"]) .topbar-shift-btn.primary,
+body[data-app-theme="light"] .topbar-shift-btn.primary,
+body:not([data-app-theme="light"]) #startShiftBtn,
+body[data-app-theme="light"] #startShiftBtn {
+  background: #1b82d6;
+  border-color: #1b82d6;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+body:not([data-app-theme="light"]) button.primary:hover,
+body[data-app-theme="light"] button.primary:hover,
+body:not([data-app-theme="light"]) #startShiftBtn:hover,
+body[data-app-theme="light"] #startShiftBtn:hover {
+  background: #1670bb;
+  border-color: #1670bb;
+  color: #fff;
+  filter: none;
+}
+
+body:not([data-app-theme="light"]) #closeShiftBtn,
+body[data-app-theme="light"] #closeShiftBtn,
+body:not([data-app-theme="light"]) button.danger,
+body[data-app-theme="light"] button.danger {
+  background: #d33f4d;
+  border-color: #d33f4d;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+body:not([data-app-theme="light"]) #closeShiftBtn:hover,
+body[data-app-theme="light"] #closeShiftBtn:hover,
+body:not([data-app-theme="light"]) button.danger:hover,
+body[data-app-theme="light"] button.danger:hover {
+  background: #b93340;
+  border-color: #b93340;
+  color: #fff;
+}
+
+/* The low-stock product button borrows .danger; it is a product tile, not a
+   destructive action, so it keeps its own quiet treatment. */
+body:not([data-app-theme="light"]) .low-stock-button,
+body[data-app-theme="light"] .low-stock-button {
+  background: none;
+  border-color: #3a2a2a;
+  color: var(--pos-text);
+  font-weight: 500;
+}
+
+body[data-app-theme="light"] .low-stock-button {
+  border-color: #f1b7b2;
+  color: var(--ink);
+  background: #fff;
 }
