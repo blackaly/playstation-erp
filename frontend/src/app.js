@@ -19,6 +19,16 @@ function getAppMode() {
 }
 
 const APP_MODE = getAppMode();
+const THEME_ICONS = {
+  // Sun shown while in dark mode (the action: switch to light), moon while in light.
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>'
+};
+
+function themeIcon(name) {
+  return `<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${THEME_ICONS[name]}</svg></span>`;
+}
+
 const APP_PAGES = {
   pos: new Set(["dashboard"]),
   admin: new Set(["inventory", "reports", "playstationReport", "itemsSales", "itemsBalance", "purchases", "expenses", "settings"])
@@ -1733,16 +1743,6 @@ function applyTranslations() {
 
 function applyTheme() {
   document.body.dataset.appTheme = state.theme === "light" ? "light" : "dark";
-}
-
-const THEME_ICONS = {
-  // Sun shown while in dark mode (the action: switch to light), moon while in light.
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
-  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>'
-};
-
-function themeIcon(name) {
-  return `<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${THEME_ICONS[name]}</svg></span>`;
 }
 
 function renderThemeToggle() {
