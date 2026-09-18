@@ -286,6 +286,7 @@ const translations = {
     submitSale: "تأكيد البيع",
     submittingSale: "جاري تأكيد البيع...",
     saleCompleted: "تم تأكيد البيع بنجاح.",
+    startShiftBeforeOrder: "ابدأ الوردية أولاً قبل إضافة طلبات.",
     startShiftBeforeSale: "يجب بدء وردية قبل تأكيد البيع.",
     printReceipt: "طباعة الإيصال",
     receiptReady: "الإيصال جاهز",
@@ -747,6 +748,7 @@ const translations = {
     submitSale: "Submit Sale",
     submittingSale: "Submitting sale...",
     saleCompleted: "Sale completed successfully.",
+    startShiftBeforeOrder: "Start a shift before adding orders.",
     startShiftBeforeSale: "Start a shift before confirming a sale.",
     printReceipt: "Print Receipt",
     receiptReady: "Receipt Ready",
@@ -3559,19 +3561,32 @@ function getActiveBill(sessionId) {
 }
 
 window.pauseSession = async function pauseSession(sessionId) {
-  await api.post(`/api/sessions/${sessionId}/pause`, {});
-  await loadAll();
+  try {
+    await api.post(`/api/sessions/${sessionId}/pause`, {});
+    await loadAll();
+  } catch (error) {
+    showToast(error.message, "error");
+  }
 };
 
 window.resumeSession = async function resumeSession(sessionId) {
-  await api.post(`/api/sessions/${sessionId}/resume`, {});
-  await loadAll();
+  try {
+    await api.post(`/api/sessions/${sessionId}/resume`, {});
+    await loadAll();
+  } catch (error) {
+    showToast(error.message, "error");
+  }
 };
 
 window.transferSession = async function transferSession(sessionId) {
   const targetDeviceId = Number(document.getElementById(`transfer-${sessionId}`).value);
-  await api.post(`/api/sessions/${sessionId}/transfer`, { targetDeviceId });
-  await loadAll();
+  try {
+    await api.post(`/api/sessions/${sessionId}/transfer`, { targetDeviceId });
+    await loadAll();
+  } catch (error) {
+    showToast(error.message, "error");
+    return;
+  }
 };
 
 window.setDeviceStatus = async function setDeviceStatus(deviceId, status) {
@@ -3584,12 +3599,37 @@ window.removeRoom = async function removeRoom(deviceId) {
   await loadAll();
 };
 
+
+// Transient message for actions that happen away from the sale panel, such
+// as the coffee corner on a room card, which has no status line of its own.
+let toastTimer = null;
+function showToast(message, kind = "warn") {
+  document.querySelector(".app-toast")?.remove();
+  const el = document.createElement("div");
+  el.className = `app-toast toast-${kind}`;
+  el.setAttribute("role", "status");
+  el.textContent = message;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 4000);
+}
+
 window.addItem = async function addItem(sessionId, productId) {
-  await api.post("/api/orders", {
-    sessionId,
-    items: [{ productId, quantity: 1 }]
-  });
-  await loadAll();
+  // Ordering requires an open shift. Without this the request fails on the
+  // server and the click looks like it simply did nothing.
+  if (!state.activeShift) {
+    showToast(t("startShiftBeforeOrder"), "warn");
+    return;
+  }
+  try {
+    await api.post("/api/orders", {
+      sessionId,
+      items: [{ productId, quantity: 1 }]
+    });
+    await loadAll();
+  } catch (error) {
+    showToast(error.message, "error");
+  }
 };
 
 window.returnCafeItem = async function returnCafeItem(sessionId, productId, unitPrice) {
