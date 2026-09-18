@@ -2,7 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const http = require("http");
 const path = require("path");
-const { PORT, STATIC_DIR, DB_PATH } = require("./config");
+const { PORT, STATIC_DIR, DB_PATH, CORS_ORIGINS } = require("./config");
 const { migrate } = require("./database/schema");
 const realtime = require("./realtime");
 const sessions = require("./modules/sessions");
@@ -24,7 +24,10 @@ const app = express();
 const server = http.createServer(app);
 realtime.initRealtime(server);
 
-app.use(cors());
+// With no PS_CAFE_CORS_ORIGINS set, this stays open (matches prior behavior for
+// local/LAN cafe setups where the frontend and API share an origin anyway).
+// Set PS_CAFE_CORS_ORIGINS once this runs somewhere reachable off the LAN.
+app.use(cors(CORS_ORIGINS.length ? { origin: CORS_ORIGINS } : undefined));
 app.use(express.json({ limit: "5mb" }));
 app.use(express.static(STATIC_DIR));
 

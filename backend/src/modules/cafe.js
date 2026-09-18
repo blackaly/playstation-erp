@@ -49,9 +49,18 @@ function listInventoryMovements({ from, to, reason, productId, limit = 60 } = {}
 }
 
 function removeInventoryMovement(movementId) {
-  const movement = db.prepare("SELECT id FROM inventory_movements WHERE id = ?").get(movementId);
+  const movement = db.prepare("SELECT * FROM inventory_movements WHERE id = ?").get(movementId);
   if (!movement) throw Object.assign(new Error("Inventory movement not found"), { statusCode: 404 });
-  db.prepare("DELETE FROM inventory_movements WHERE id = ?").run(movementId);
+
+  const tx = db.transaction(() => {
+    // Reverse the stock effect this movement caused, so deleting a ledger
+    // entry can never leave stock_count out of sync with the ledger itself.
+    db.prepare("UPDATE products SET stock_count = stock_count - ? WHERE id = ?")
+      .run(movement.quantity, movement.product_id);
+    db.prepare("DELETE FROM inventory_movements WHERE id = ?").run(movementId);
+  });
+  tx();
+
   return { removed: true, id: movementId };
 }
 

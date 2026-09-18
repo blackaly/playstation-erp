@@ -19,6 +19,10 @@ Local PlayStation cafe management system built with Node.js, Electron, SQLite, R
 
 Set `PS_CAFE_OWNER_PASSWORD` and `PS_CAFE_CASHIER_PASSWORD` before the first start to replace the seeded passwords.
 
+Logins lock out for 5 minutes after 5 failed attempts for that username.
+
+By default the API accepts requests from any origin, which is fine when the frontend and backend share an origin on a local network. If this server is reachable from outside the LAN, set `PS_CAFE_CORS_ORIGINS` to a comma-separated list of allowed origins, e.g. `PS_CAFE_CORS_ORIGINS=https://cafe.example.com`.
+
 Owner accounts can access analytics, room configuration, product pricing, stock adjustments, categories, and inventory history. Cashier accounts can operate sessions and process cafe sales without access to administrative changes or financial analytics.
 
 ## Quick Start

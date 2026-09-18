@@ -4,6 +4,39 @@ const db = require("../database/db");
 const SESSION_HOURS = 12;
 const ROLES = new Set(["owner", "cashier"]);
 
+// In-memory login throttling, keyed by username. Fine for a single-process
+// local server; if this ever runs behind multiple instances, move this to
+// the database or a shared store instead.
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_MINUTES = 5;
+const loginAttempts = new Map();
+
+function checkLoginLockout(username) {
+  const entry = loginAttempts.get(username);
+  if (!entry) return;
+  if (entry.count < MAX_LOGIN_ATTEMPTS) return;
+  const unlocksAt = entry.lastAttempt + LOCKOUT_MINUTES * 60 * 1000;
+  if (Date.now() < unlocksAt) {
+    const waitMinutes = Math.ceil((unlocksAt - Date.now()) / 60000);
+    throw Object.assign(
+      new Error(`Too many failed attempts. Try again in ${waitMinutes} minute${waitMinutes === 1 ? "" : "s"}.`),
+      { statusCode: 429 }
+    );
+  }
+  loginAttempts.delete(username);
+}
+
+function recordFailedLogin(username) {
+  const entry = loginAttempts.get(username) || { count: 0, lastAttempt: 0 };
+  entry.count += 1;
+  entry.lastAttempt = Date.now();
+  loginAttempts.set(username, entry);
+}
+
+function clearLoginAttempts(username) {
+  loginAttempts.delete(username);
+}
+
 function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
   const hash = crypto.scryptSync(String(password), salt, 64).toString("hex");
   return `${salt}:${hash}`;
@@ -23,10 +56,14 @@ function tokenHash(token) {
 
 function login({ username, password }) {
   const normalizedUsername = String(username || "").trim().toLowerCase();
+  checkLoginLockout(normalizedUsername);
+
   const user = db.prepare("SELECT * FROM users WHERE username = ? AND active = 1").get(normalizedUsername);
   if (!user || !verifyPassword(password, user.password_hash)) {
+    recordFailedLogin(normalizedUsername);
     throw Object.assign(new Error("Invalid username or password"), { statusCode: 401 });
   }
+  clearLoginAttempts(normalizedUsername);
 
   const token = crypto.randomBytes(32).toString("hex");
   const expiresAt = new Date(Date.now() + SESSION_HOURS * 60 * 60 * 1000).toISOString();
