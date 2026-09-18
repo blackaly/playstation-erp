@@ -6739,3 +6739,196 @@ body[data-app-theme="light"] .low-stock-button {
   color: var(--ink);
   background: #fff;
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Form controls, tables and list insets
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Number inputs ──────────────────────────────────────────────────────
+   The native spinner is drawn by the platform and ignores the surrounding
+   design. Hide it and use a pair of buttons rendered from the field itself. */
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+.number-field {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid var(--pos-line);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--pos-surface-2);
+}
+
+.number-field input[type="number"] {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.number-field input[type="number"]:focus {
+  outline: none;
+}
+
+.number-field .num-step {
+  width: 30px;
+  min-height: 0;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--pos-muted);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.number-field .num-step:hover {
+  background: #20262d;
+  color: var(--pos-text);
+}
+
+.number-field .num-step:first-child {
+  border-inline-end: 1px solid var(--pos-line);
+}
+
+.number-field .num-step:last-child {
+  border-inline-start: 1px solid var(--pos-line);
+}
+
+.number-field:focus-within {
+  border-color: #2b5f80;
+}
+
+body[data-app-theme="light"] .number-field {
+  border-color: var(--line);
+  background: #fff;
+}
+
+body[data-app-theme="light"] .number-field .num-step {
+  color: #64748b;
+}
+
+body[data-app-theme="light"] .number-field .num-step:hover {
+  background: #eef2f6;
+  color: var(--ink);
+}
+
+body[data-app-theme="light"] .number-field .num-step:first-child {
+  border-inline-end-color: var(--line);
+}
+
+body[data-app-theme="light"] .number-field .num-step:last-child {
+  border-inline-start-color: var(--line);
+}
+
+/* ── Date fields ────────────────────────────────────────────────────────
+   The picker panel itself is drawn by the browser and cannot be restyled;
+   the field and its trigger can, so they at least match the rest. */
+
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"] {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  width: 17px;
+  height: 17px;
+  padding: 2px;
+  border-radius: 5px;
+  cursor: pointer;
+  opacity: 0.55;
+  filter: invert(1);
+  transition: opacity 140ms ease, background 140ms ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+body[data-app-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator,
+body[data-app-theme="light"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+body[data-app-theme="light"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: none;
+  opacity: 0.5;
+}
+
+body[data-app-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* ── List rows should not run into the panel edge ───────────────────── */
+
+.products,
+.managed-rooms,
+.managed-users,
+.ledger,
+.expenses-list {
+  margin-top: 4px;
+}
+
+.products .product,
+.managed-rooms .managed-room,
+.managed-users .managed-user,
+.expenses-list .expense-row {
+  padding: 14px 4px;
+  gap: 8px;
+}
+
+.products .product strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.products .product small {
+  margin-top: 1px;
+}
+
+.products .product .product-actions {
+  margin-top: 4px;
+}
+
+/* ── Items balance: name and category stacked, not run together ─────── */
+
+.balance-name-cell {
+  text-align: start !important;
+}
+
+.balance-name-cell strong {
+  display: block;
+  font-weight: 600;
+}
+
+.balance-name-cell .item-category {
+  display: block;
+  margin-top: 2px;
+  color: var(--pos-muted);
+  font-size: 11px;
+}
+
+body[data-app-theme="light"] .balance-name-cell .item-category {
+  color: #64748b;
+}

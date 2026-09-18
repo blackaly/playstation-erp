@@ -541,6 +541,10 @@ const translations = {
     itemsSalesReport: "مبيعات الأصناف",
     itemsSalesReportDesc: "مبيعات التيك أواي والمضافة على الجهاز مقسمة حسب الصنف",
     itemsBalanceReport: "أرصدة الأصناف",
+    minimumLevel: "الحد الأدنى",
+    currencyShort: "ج.م",
+    unitPiece: "قطعة",
+    listSeparator: "، ",
     itemsBalanceReportDesc: "الرصيد الحالي والقيمة التقديرية لكل صنف",
     recordAdjustment: "تسجيل هالك / تسوية",
     recordAdjustmentDesc: "إعدام / ضيافة موظفين / تسوية جرد",
@@ -998,6 +1002,10 @@ const translations = {
     itemsSalesReport: "Items Sales Report",
     itemsSalesReportDesc: "Walk-in and session sales grouped by item",
     itemsBalanceReport: "Items Balance Report",
+    minimumLevel: "Minimum level",
+    currencyShort: "EGP",
+    unitPiece: "piece",
+    listSeparator: ", ",
     itemsBalanceReportDesc: "Current balance and estimated value per item",
     recordAdjustment: "Record Adjustment / Waste",
     recordAdjustmentDesc: "Spoilage / Staff consumption / Audit correction",
@@ -1683,6 +1691,39 @@ async function loadAll() {
   }
 }
 
+// Native number spinners are drawn by the platform and ignore the app's
+// styling, so they are hidden in CSS and replaced with buttons here. Runs
+// after each render because most number inputs are rendered dynamically.
+function enhanceNumberInputs(root = document) {
+  root.querySelectorAll('input[type="number"]:not([data-stepper])').forEach((input) => {
+    if (input.closest(".number-field")) return;
+    input.dataset.stepper = "1";
+
+    const wrap = document.createElement("div");
+    wrap.className = "number-field";
+    input.parentNode.insertBefore(wrap, input);
+
+    const step = (direction) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "num-step";
+      btn.tabIndex = -1;
+      btn.textContent = direction > 0 ? "+" : "\u2212";
+      btn.addEventListener("click", () => {
+        if (input.disabled || input.readOnly) return;
+        direction > 0 ? input.stepUp() : input.stepDown();
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      return btn;
+    };
+
+    wrap.appendChild(step(-1));
+    wrap.appendChild(input);
+    wrap.appendChild(step(1));
+  });
+}
+
 function render() {
   snapshotScrollPositions();
   applyTranslations();
@@ -1706,6 +1747,7 @@ function render() {
   renderLowStockBadge();
   checkLowStockAlerts();
   scheduleOverflowLimits();
+  enhanceNumberInputs();
 }
 
 function renderPermissions() {
@@ -1972,6 +2014,7 @@ function openShiftCountDialog(mode) {
     `).join("")}
   `;
   shiftCountDialog.showModal();
+  enhanceNumberInputs(shiftCountDialog);
   scheduleOverflowLimits();
 }
 
@@ -2983,6 +3026,7 @@ window.openRoomDialog = function openRoomDialog(deviceId) {
   document.getElementById("roomSingleRate").value = device ? minorToInput(device.hourly_single_rate) : "";
   document.getElementById("roomMultiRate").value = device ? minorToInput(device.hourly_multi_rate) : "";
   roomDialog.showModal();
+  enhanceNumberInputs(roomDialog);
 };
 
 window.openUserDialog = function openUserDialog(userId) {
@@ -2998,6 +3042,7 @@ window.openUserDialog = function openUserDialog(userId) {
   document.getElementById("userPasswordHelp").textContent = t(user ? "passwordOptionalHelp" : "passwordRequiredHelp");
   setUserDialogStatus("");
   userDialog.showModal();
+  enhanceNumberInputs(userDialog);
 };
 
 async function saveUser() {
@@ -3082,6 +3127,7 @@ window.openProductDialog = function openProductDialog(productId) {
   document.getElementById("productStockField").classList.remove("hidden");
   renderProductCategoryOptions(product?.category_id || "");
   productDialog.showModal();
+  enhanceNumberInputs(productDialog);
 };
 
 window.addToSaleCart = function addToSaleCart(productId) {
@@ -4050,7 +4096,7 @@ function renderItemsBalanceHTML({ summary, items }) {
   const rows = items.map((item) => {
     const lowClass = item.isLowStock ? " balance-low-stock" : "";
     return `<tr class="${lowClass}">
-      <td>${item.categoryName ? `<small class="item-category">${escapeHtml(item.categoryName)}</small> ` : ""}${escapeHtml(item.productName)}</td>
+      <td class="balance-name-cell"><strong>${escapeHtml(item.productName)}</strong>${item.categoryName ? `<small class="item-category">${escapeHtml(item.categoryName)}</small>` : ""}</td>
       <td>${item.totalPurchased}</td>
       <td>${item.totalSold}</td>
       <td>${item.totalAdjusted}</td>
@@ -4071,7 +4117,7 @@ function renderItemsBalanceHTML({ summary, items }) {
           <th>${t("sold")}</th>
           <th>${t("adjusted")}</th>
           <th>${t("balance")}</th>
-          <th>الحد الأدنى</th>
+          <th>${t("minimumLevel")}</th>
           <th></th>
           <th>${t("estimatedValue")}</th>
         </tr></thead>
@@ -4161,7 +4207,7 @@ function recalcPurchaseRow(tr) {
   const cpp = pieces > 0 && costEgp > 0 ? (costEgp / pieces).toFixed(2) : "—";
   tr.querySelector(".pr-pieces").textContent = pieces;
   const cppEl = tr.querySelector(".pr-cpp");
-  cppEl.textContent = cpp !== "—" ? `${cpp} ج.م` : "—";
+  cppEl.textContent = cpp !== "—" ? `${cpp} ${t("currencyShort")}` : "—";
   updatePurchaseFoot();
 }
 
@@ -4180,7 +4226,7 @@ function updatePurchaseFoot() {
     <tr class="purchase-totals-row">
       <td colspan="4"><strong>${t("total")}</strong></td>
       <td><strong>${totalPieces}</strong></td>
-      <td><strong>${totalCostEgp.toFixed(2)} ج.م</strong></td>
+      <td><strong>${totalCostEgp.toFixed(2)} ${t("currencyShort")}</strong></td>
       <td colspan="2"></td>
     </tr>`;
 }
@@ -4207,7 +4253,7 @@ async function savePurchaseInvoice() {
     return {
       productId: matched ? matched.id : null,
       productName: productName || "—",
-      purchasedUnit: tr.querySelector(".pr-unit").value.trim() || "قطعة",
+      purchasedUnit: tr.querySelector(".pr-unit").value.trim() || t("unitPiece"),
       itemsPerUnit: Math.max(1, parseInt(tr.querySelector(".pr-ipu").value) || 1),
       unitsPurchased: Math.max(1, parseInt(tr.querySelector(".pr-qty").value) || 1),
       totalCost: Math.round((parseFloat(tr.querySelector(".pr-cost").value) || 0) * 100)
@@ -4304,7 +4350,7 @@ function renderPurchaseReportHTML({ summary, items }) {
     </div>`;
 
   const rows = items.map((item) => {
-    const suppliersStr = item.suppliers.map(escapeHtml).join("، ");
+    const suppliersStr = item.suppliers.map(escapeHtml).join(t("listSeparator"));
     const subRows = item.purchases.map((p) => `
       <tr>
         <td>${escapeHtml(p.invoiceDate)}</td>
