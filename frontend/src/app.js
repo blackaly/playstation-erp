@@ -44,6 +44,7 @@ const state = {
   adminMode: false,
   posSession: null,
   language: localStorage.getItem("language") || "ar",
+  stationSearch: "",
   theme: localStorage.getItem("appTheme") || "dark",
   token: _adminHashToken || localStorage.getItem("authToken") || "",
   user: null,
@@ -81,6 +82,9 @@ const topbar = document.getElementById("topbar");
 const appShell = document.getElementById("appShell");
 const currentUserName = document.getElementById("currentUserName");
 const currentUserRole = document.getElementById("currentUserRole");
+const navUserName = document.getElementById("navUserName");
+const navUserRole = document.getElementById("navUserRole");
+const navAvatar = document.getElementById("navAvatar");
 const shiftDurationEl = document.getElementById("shiftDuration");
 const activeRevenueEl = document.getElementById("activeRevenue");
 const stationSummaryEl = document.getElementById("stationSummary");
@@ -132,8 +136,6 @@ const sessionModeEl = document.getElementById("sessionMode");
 const durationFieldEl = document.getElementById("durationField");
 const durationMinutesEl = document.getElementById("durationMinutes");
 const ratePreviewEl = document.getElementById("ratePreview");
-const adminPanelBtn = document.getElementById("adminPanelBtn");
-const exitAdminBtn = document.getElementById("exitAdminBtn");
 const adminAccessDialog = document.getElementById("adminAccessDialog");
 const adminAccessForm = document.getElementById("adminAccessForm");
 const adminAccessError = document.getElementById("adminAccessError");
@@ -377,7 +379,8 @@ const translations = {
     pause: "إيقاف مؤقت",
     resume: "استئناف",
     transfer: "نقل",
-    noTransferStations: "لا توجد غرف متاحة للنقل",
+    transferTo: "نقل إلى غرفة",
+    noTransferStations: "لا توجد غرف فارغة للنقل إليها",
     minutes: "الدقائق",
     play: "اللعب",
     total: "الإجمالي",
@@ -432,6 +435,11 @@ const translations = {
     digitalFuture: "مستقبل رقمي",
     digitalFutureDesc: "حلول قابلة للتطوير لدعم نمو الشركات.",
     adminPanel: "لوحة الإدارة",
+    navigation: "التنقل",
+    removeCategory: "حذف التصنيف",
+    appearance: "المظهر",
+    searchStations: "بحث عن غرفة...",
+    userAccount: "حساب المستخدم",
     adminAccess: "دخول لوحة الإدارة",
     adminAccessSubtitle: "أدخل بيانات المالك للوصول إلى لوحة الإدارة.",
     adminNotOwner: "هذا الحساب ليس لديه صلاحية المالك.",
@@ -828,7 +836,8 @@ const translations = {
     pause: "Pause",
     resume: "Resume",
     transfer: "Transfer",
-    noTransferStations: "No available transfer stations",
+    transferTo: "Transfer to room",
+    noTransferStations: "No free rooms to transfer to",
     minutes: "Minutes",
     play: "Play",
     total: "Total",
@@ -883,6 +892,11 @@ const translations = {
     digitalFuture: "Digital Future",
     digitalFutureDesc: "Scalable solutions that support business growth.",
     adminPanel: "Admin Panel",
+    navigation: "Navigation",
+    removeCategory: "Remove category",
+    appearance: "Appearance",
+    searchStations: "Search rooms...",
+    userAccount: "User account",
     adminAccess: "Admin Panel Access",
     adminAccessSubtitle: "Enter owner credentials to access the admin panel.",
     adminNotOwner: "This account does not have owner permissions.",
@@ -1068,19 +1082,6 @@ menuBtn.addEventListener("click", () => {
   menuBtn.setAttribute("aria-expanded", String(isOpen));
 });
 
-adminPanelBtn.addEventListener("click", () => {
-  sideNav.classList.remove("open");
-  menuBtn.setAttribute("aria-expanded", "false");
-  openAdminAccess();
-});
-
-exitAdminBtn.addEventListener("click", () => {
-  sideNav.classList.remove("open");
-  menuBtn.setAttribute("aria-expanded", "false");
-  if (APP_MODE === "admin") { window.close(); return; }
-  exitAdminMode();
-});
-
 adminAccessForm.addEventListener("submit", submitAdminAccess);
 
 document.querySelectorAll(".nav-link").forEach((button) => {
@@ -1137,6 +1138,11 @@ lowStockNoticeDismissBtn.addEventListener("click", hideLowStockNotice);
 licenseForm.addEventListener("submit", activateLicense);
 loginForm.addEventListener("submit", login);
 document.getElementById("logoutBtn").addEventListener("click", logout);
+document.getElementById("navLogoutBtn")?.addEventListener("click", logout);
+document.getElementById("stationSearch")?.addEventListener("input", (event) => {
+  state.stationSearch = event.target.value;
+  renderRooms();
+});
 limitNoticeOpenBtn.addEventListener("click", () => {
   setActivePage("dashboard");
   hideLimitNotice();
@@ -1151,11 +1157,28 @@ languageSelect.value = state.language;
 applyTheme();
 applyLanguage();
 languageSelect.addEventListener("change", () => {
-  state.language = languageSelect.value;
-  localStorage.setItem("language", state.language);
-  applyLanguage();
+  setLanguage(languageSelect.value);
   render();
 });
+
+// Language toggle on the pre-login license/login screens. These fire before
+// any auth state exists, so they only need to flip the language, not re-render
+// app data the way the topbar selector's listener does.
+const langToggleButtons = document.querySelectorAll(".lang-toggle-btn");
+langToggleButtons.forEach((button) => {
+  button.classList.toggle("selected", button.dataset.lang === state.language);
+  button.addEventListener("click", () => setLanguage(button.dataset.lang));
+});
+
+function setLanguage(lang) {
+  state.language = lang === "en" ? "en" : "ar";
+  localStorage.setItem("language", state.language);
+  languageSelect.value = state.language;
+  langToggleButtons.forEach((button) => {
+    button.classList.toggle("selected", button.dataset.lang === state.language);
+  });
+  applyLanguage();
+}
 themeToggleBtn.addEventListener("click", toggleTheme);
 document.getElementById("newRoomBtn").addEventListener("click", () => openRoomDialog());
 document.getElementById("newUserBtn").addEventListener("click", () => openUserDialog());
@@ -1451,17 +1474,24 @@ function resetTransientUiForLogin() {
   });
 }
 
+// The status line is only worth screen space when something is wrong, so a
+// healthy connection clears and hides it rather than announcing itself.
+function setConnectionStatus(message) {
+  connectionEl.textContent = message || "";
+  connectionEl.classList.toggle("hidden", !message);
+}
+
 function connectSocket() {
   socket?.disconnect();
   socket = io({ auth: { token: state.token } });
   socket.on("connect", () => {
-    connectionEl.textContent = t("connected");
+    setConnectionStatus("");
   });
   socket.on("disconnect", () => {
-    connectionEl.textContent = t("disconnected");
+    setConnectionStatus(t("disconnected"));
   });
   socket.on("connect_error", (error) => {
-    connectionEl.textContent = error.message;
+    setConnectionStatus(error.message);
   });
   socket.on("receipt-settings:changed", loadReceiptSettings);
   socket.on("users:changed", loadAll);
@@ -1489,12 +1519,23 @@ function connectSocket() {
   ].forEach((eventName) => socket.on(eventName, loadAll));
 }
 
+// Two-letter monogram for the sidebar account block; falls back to a dash
+// so the avatar never renders as an empty circle before the user loads.
+function initialsFor(name) {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "--";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
 function isOwner() {
   return state.user?.role === "owner";
 }
 
 function canUseCurrentApp(user) {
-  return state.appMode !== "admin" || user?.role === "owner";
+  // Single-window app: role gating (data-owner-only) decides what is visible,
+  // so there is no separate admin window to lock a cashier out of.
+  return Boolean(user);
 }
 
 function openAdminAccess() {
@@ -1557,9 +1598,9 @@ function exitAdminMode() {
 }
 
 function isPageAllowedInApp(page) {
-  if (APP_PAGES[state.appMode]?.has(page)) return true;
-  if (state.adminMode && APP_PAGES.admin.has(page)) return true;
-  return false;
+  // One window now lists every page, so app mode no longer restricts which
+  // pages can open. Role restrictions below still apply.
+  return APP_PAGES.pos.has(page) || APP_PAGES.admin.has(page);
 }
 
 function normalizePageForApp(page) {
@@ -1628,7 +1669,7 @@ async function loadAll() {
     if (!state.selectedShiftReport || state.selectedShiftReport.status === "active") state.selectedShiftReport = activeShift;
     render();
   } catch (error) {
-    connectionEl.textContent = error.message;
+    setConnectionStatus(error.message);
   }
 }
 
@@ -1663,8 +1704,13 @@ function renderPermissions() {
     element.classList.toggle("role-hidden", !isOwner());
   });
   applyAppModeVisibility();
-  currentUserName.textContent = state.user?.displayName || "";
-  currentUserRole.textContent = state.user ? t(state.user.role) : "";
+  const displayName = state.user?.displayName || "";
+  const roleLabel = state.user ? t(state.user.role) : "";
+  currentUserName.textContent = displayName;
+  currentUserRole.textContent = roleLabel;
+  if (navUserName) navUserName.textContent = displayName;
+  if (navUserRole) navUserRole.textContent = roleLabel;
+  if (navAvatar) navAvatar.textContent = initialsFor(displayName);
   state.activePage = normalizePageForApp(state.activePage);
 }
 
@@ -1689,11 +1735,22 @@ function applyTheme() {
   document.body.dataset.appTheme = state.theme === "light" ? "light" : "dark";
 }
 
+const THEME_ICONS = {
+  // Sun shown while in dark mode (the action: switch to light), moon while in light.
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>'
+};
+
+function themeIcon(name) {
+  return `<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${THEME_ICONS[name]}</svg></span>`;
+}
+
 function renderThemeToggle() {
   if (!themeToggleBtn) return;
   const isLight = state.theme === "light";
-  themeToggleBtn.textContent = isLight ? t("darkMode") : t("lightMode");
-  themeToggleBtn.setAttribute("aria-label", themeToggleBtn.textContent);
+  const label = isLight ? t("darkMode") : t("lightMode");
+  themeToggleBtn.innerHTML = `${themeIcon(isLight ? "moon" : "sun")}<span>${escapeHtml(label)}</span>`;
+  themeToggleBtn.setAttribute("aria-label", label);
   themeToggleBtn.setAttribute("aria-pressed", String(isLight));
   themeToggleBtn.classList.toggle("light-active", isLight);
 }
@@ -1766,11 +1823,27 @@ function renderNavigation() {
   document.querySelectorAll(".page").forEach((pageEl) => {
     pageEl.classList.toggle("selected", pageEl.id === `${state.activePage}Page`);
   });
+  renderPageTitle();
+}
+
+// The topbar heading names the page being viewed rather than repeating the
+// product name, which the sidebar brand already carries. Falls back to the
+// nav link's own label so a page without a translation key still reads right.
+function renderPageTitle() {
+  const heading = document.querySelector(".topbar h1");
+  if (!heading) return;
+  const activeLink = document.querySelector(`.nav-link[data-page="${state.activePage}"]`);
+  const label = activeLink?.querySelector("[data-i18n]")?.textContent?.trim();
+  heading.textContent = label || t("dashboard");
 }
 
 function renderShiftInventory() {
-  document.getElementById("startShiftBtn").classList.toggle("hidden", Boolean(state.activeShift));
-  document.getElementById("closeShiftBtn").classList.toggle("hidden", !state.activeShift);
+  const shiftOpen = Boolean(state.activeShift);
+  document.getElementById("startShiftBtn").classList.toggle("hidden", shiftOpen);
+  document.getElementById("closeShiftBtn").classList.toggle("hidden", !shiftOpen);
+  // Mark the whole topbar while a shift is open so the stat block and the
+  // close button read as live rather than looking identical to the idle state.
+  document.body.classList.toggle("shift-active", shiftOpen);
 }
 
 function renderShiftReport(report) {
@@ -2387,8 +2460,14 @@ function getConsoleOptions(devices) {
 }
 
 function filterDevicesByConsole(devices) {
-  if (state.consoleFilter === "all") return devices;
-  return devices.filter((device) => getConsoleType(device) === state.consoleFilter);
+  const query = state.stationSearch.trim().toLocaleLowerCase();
+  const matchesSearch = (device) => !query
+    || String(device.name || "").toLocaleLowerCase().includes(query)
+    || String(device.console_type || device.type || "").toLocaleLowerCase().includes(query);
+  const byConsole = state.consoleFilter === "all"
+    ? devices
+    : devices.filter((device) => getConsoleType(device) === state.consoleFilter);
+  return byConsole.filter(matchesSearch);
 }
 
 function ensureConsoleFilter(devices) {
@@ -2471,9 +2550,16 @@ function renderRoomCard(device) {
         <span class="console-badge ${consoleClass(getConsoleType(device))}">${escapeHtml(device.console_type || "PS")}</span>
       </div>
 
+      <div class="station-state state-${visualState}">
+        <i class="state-dot"></i>
+        <span data-live-state-label>${bill?.isPaused ? t("paused") : statusLabel(status)}</span>
+      </div>
+
       <div class="station-display">
         <strong class="station-timer" data-live-timer>${occupied ? formatDuration(liveSeconds) : "--:--:--"}</strong>
-        <span class="station-cost" data-live-cost>${occupied ? money(getLiveTotal(bill)) : statusLabel(status)}</span>
+        ${occupied ? `<span class="station-cost" data-live-cost>${money(getLiveTotal(bill))}</span>` : ""}
+      </div>
+      <div class="station-meta">
         ${occupied ? `<small data-live-session-meta>${bill.sessionType === "limit" ? formatLimit(bill) : t("openTime")} · ${bill.mode === "multi" ? t("multi") : t("single")}</small>` : `<small>${t("single")} ${money(device.hourly_single_rate)}/hr · ${t("multi")} ${money(device.hourly_multi_rate)}/hr</small>`}
       </div>
       ${overLimit ? `<div class="limit-ended-badge"><span>!</span>${t("limitEnded")}</div>` : ""}
@@ -2629,7 +2715,7 @@ function renderTransferControl(bill) {
 
   return `
     <div class="transfer-row">
-      <select id="transfer-${bill.sessionId}" aria-label="Transfer target">
+      <select id="transfer-${bill.sessionId}" aria-label="${t('transferTo')}">
         ${targets.map((device) => `<option value="${device.id}">${escapeHtml(device.name)} (${escapeHtml(device.type)})</option>`).join("")}
       </select>
       <button onclick="transferSession(${bill.sessionId})">${t("transfer")}</button>
@@ -2708,7 +2794,7 @@ function renderCategories() {
   categoriesEl.innerHTML = state.categories.map((category) => `
     <span class="category-chip">
       ${escapeHtml(category.name)}
-      ${isOwner() ? `<button title="Remove category" onclick="removeCategory(${category.id})">x</button>` : ""}
+      ${isOwner() ? `<button class="chip-remove" type="button" title="${t("removeCategory")}" aria-label="${t("removeCategory")}" onclick="removeCategory(${category.id})">&times;</button>` : ""}
     </span>
   `).join("");
 }
@@ -2952,7 +3038,7 @@ window.removeUser = async function removeUser(userId) {
     await api.delete(`/api/users/${userId}`);
     await loadAll();
   } catch (error) {
-    connectionEl.textContent = error.message;
+    setConnectionStatus(error.message);
   }
 };
 
@@ -3070,7 +3156,7 @@ async function loadReceiptSettings() {
     state.receiptSettings = await api.get("/api/settings/receipt");
     renderReceiptSettings();
   } catch (error) {
-    connectionEl.textContent = error.message;
+    setConnectionStatus(error.message);
   }
 }
 
@@ -3650,7 +3736,7 @@ function checkLimitAlarms() {
     const limit = getLiveLimitState(bill);
     if (limit.isOverLimit && !alarmedSessions.has(bill.sessionId)) {
       alarmedSessions.add(bill.sessionId);
-      connectionEl.textContent = `${device.name} ${t("activeSessionLimit")}`;
+      setConnectionStatus(`${device.name} ${t("activeSessionLimit")}`);
       playLimitEndSound();
       showLimitNotice(device);
       shouldRerenderRooms = true;
