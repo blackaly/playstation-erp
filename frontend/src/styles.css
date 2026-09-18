@@ -7381,7 +7381,7 @@ body[data-app-theme="light"] .tabs {
   box-shadow: none;
 }
 
-body[data-app-theme="light"] button:not(.primary):not(.danger):not(.nav-link):not(.tab):not(.icon-command):not(.chip-remove):not(.num-step) {
+body[data-app-theme="light"] button:not(.primary):not(.danger):not(.nav-link):not(.tab):not(.icon-command):not(.chip-remove):not(.num-step):not(.theme-toggle-button):not(.file-trigger) {
   border: 1px solid var(--line);
   box-shadow: none;
 }
@@ -7557,4 +7557,172 @@ body[data-app-theme="light"] .nav-search > svg {
 
 .nav-search:focus-within > svg {
   color: var(--ready-blue);
+}
+
+/* ── Sidebar gradients: position against the sidebar, not the window ────
+   The offsets were percentages of .app-shell, which spans the full window,
+   so on a wide screen the blobs sat almost entirely off-canvas and their
+   drift was invisible. Sized and placed in pixels against the 252px rail
+   instead, and kept opaque enough to read through the transparent nav. */
+
+.app-shell::before,
+.app-shell::after {
+  inset-inline-start: auto;
+  filter: blur(58px);
+  will-change: transform;
+}
+
+.app-shell::before {
+  top: -60px;
+  inset-inline-start: -90px;
+  width: 420px;
+  height: 420px;
+  opacity: 0.85;
+  background: radial-gradient(circle, #2b8fe0 0%, rgba(43, 143, 224, 0) 68%);
+  animation: sidebarDriftA 22s ease-in-out infinite;
+}
+
+.app-shell::after {
+  top: 38%;
+  bottom: auto;
+  inset-inline-start: -130px;
+  width: 400px;
+  height: 460px;
+  opacity: 0.7;
+  background: radial-gradient(circle, #4fd0ff 0%, rgba(79, 208, 255, 0) 68%);
+  animation: sidebarDriftB 29s ease-in-out infinite;
+}
+
+/* Larger travel so the movement is actually perceptible behind the nav. */
+@keyframes sidebarDriftA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  25%      { transform: translate3d(70px, 140px, 0) scale(1.18); }
+  50%      { transform: translate3d(10px, 320px, 0) scale(0.9); }
+  75%      { transform: translate3d(90px, 150px, 0) scale(1.1); }
+}
+
+@keyframes sidebarDriftB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  30%      { transform: translate3d(100px, -180px, 0) scale(1.22); }
+  60%      { transform: translate3d(30px, 180px, 0) scale(0.88); }
+  85%      { transform: translate3d(85px, -60px, 0) scale(1.08); }
+}
+
+body[data-app-theme="light"] .app-shell::before {
+  opacity: 0.5;
+  background: radial-gradient(circle, rgba(43, 143, 224, 0.75) 0%, rgba(43, 143, 224, 0) 68%);
+}
+
+body[data-app-theme="light"] .app-shell::after {
+  opacity: 0.42;
+  background: radial-gradient(circle, rgba(79, 208, 255, 0.8) 0%, rgba(79, 208, 255, 0) 68%);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Sidebar rows, list rows, board shadow and header alignment
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Nav rows are not buttons in the visual sense. The light theme's generic
+   `button { background: #fff }` outranks .nav-link's transparent default,
+   which drew a white box behind every menu item. */
+
+body[data-app-theme="light"] .nav-link,
+body[data-app-theme="light"] .nav-logout,
+body[data-app-theme="light"] .theme-toggle-button,
+body:not([data-app-theme="light"]) .nav-link,
+body:not([data-app-theme="light"]) .theme-toggle-button {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+body[data-app-theme="light"] .nav-link:hover,
+body[data-app-theme="light"] .theme-toggle-button:hover {
+  background: rgba(15, 23, 42, 0.05);
+  border: 0;
+}
+
+body[data-app-theme="light"] .nav-link.selected {
+  background: rgba(27, 130, 214, 0.1);
+  border: 0;
+}
+
+/* Settings rows: rooms and users are list items, not cards. The generic
+   surface rules were still painting a box behind each one in both themes. */
+
+body:not([data-app-theme="light"]) .managed-rooms .managed-room,
+body:not([data-app-theme="light"]) .managed-users .managed-user,
+body[data-app-theme="light"] .managed-rooms .managed-room,
+body[data-app-theme="light"] .managed-users .managed-user,
+body:not([data-app-theme="light"]) .products .product,
+body[data-app-theme="light"] .products .product,
+body:not([data-app-theme="light"]) .ledger .ledger-row,
+body[data-app-theme="light"] .ledger .ledger-row,
+body:not([data-app-theme="light"]) .expenses-list .expense-row,
+body[data-app-theme="light"] .expenses-list .expense-row {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  border-bottom: 1px solid var(--pos-line);
+}
+
+body[data-app-theme="light"] .managed-rooms .managed-room,
+body[data-app-theme="light"] .managed-users .managed-user,
+body[data-app-theme="light"] .products .product,
+body[data-app-theme="light"] .ledger .ledger-row,
+body[data-app-theme="light"] .expenses-list .expense-row {
+  border-bottom-color: var(--line);
+}
+
+body:not([data-app-theme="light"]) .managed-rooms .managed-room:last-child,
+body:not([data-app-theme="light"]) .managed-users .managed-user:last-child,
+body[data-app-theme="light"] .managed-rooms .managed-room:last-child,
+body[data-app-theme="light"] .managed-users .managed-user:last-child,
+body:not([data-app-theme="light"]) .products .product:last-child,
+body[data-app-theme="light"] .products .product:last-child,
+body:not([data-app-theme="light"]) .ledger .ledger-row:last-child,
+body[data-app-theme="light"] .ledger .ledger-row:last-child,
+body:not([data-app-theme="light"]) .expenses-list .expense-row:last-child,
+body[data-app-theme="light"] .expenses-list .expense-row:last-child {
+  border-bottom: 0;
+}
+
+/* ── Board shadow: lighter, and neutral rather than blue in light ────── */
+
+.workspace {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+body[data-app-theme="light"] .workspace {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 5px 14px rgba(15, 23, 42, 0.06);
+}
+
+/* ── Header alignment ───────────────────────────────────────────────────
+   The topbar used plain padding while .page centred itself inside a
+   1560px cap, so on a wide board the title and the stats drifted out of
+   line with the panels beneath them. The board is already a bounded
+   column, so the page no longer needs its own cap and both share one
+   inline padding value. */
+
+.page {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 26px;
+}
+
+.workspace .topbar {
+  padding-inline: 26px;
+}
+
+@media (max-width: 920px) {
+  .page,
+  .workspace .topbar {
+    padding-inline: 16px;
+  }
 }
