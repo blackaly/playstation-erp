@@ -1162,7 +1162,6 @@ lowStockNoticeOpenBtn.addEventListener("click", () => {
 lowStockNoticeDismissBtn.addEventListener("click", hideLowStockNotice);
 licenseForm.addEventListener("submit", activateLicense);
 loginForm.addEventListener("submit", login);
-document.getElementById("logoutBtn").addEventListener("click", logout);
 document.getElementById("navLogoutBtn")?.addEventListener("click", logout);
 document.getElementById("stationSearch")?.addEventListener("input", (event) => {
   state.stationSearch = event.target.value;
