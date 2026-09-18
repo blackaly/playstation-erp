@@ -113,6 +113,7 @@ const submitSaleBtn = document.getElementById("submitSaleBtn");
 const printReceiptBtn = document.getElementById("printReceiptBtn");
 const receiptReadyDialog = document.getElementById("receiptReadyDialog");
 const receiptLogoInput = document.getElementById("receiptLogoInput");
+const receiptLogoName = document.getElementById("receiptLogoName");
 const receiptLogoPreview = document.getElementById("receiptLogoPreview");
 const receiptLogoStatus = document.getElementById("receiptLogoStatus");
 const saleRoomFieldEl = document.getElementById("saleRoomField");
@@ -292,6 +293,8 @@ const translations = {
     receiptReady: "الإيصال جاهز",
     receiptReadyHelp: "تم حفظ العملية ويمكن الآن طباعة إيصال العميل.",
     receiptSettings: "إعدادات الإيصال",
+    chooseImage: "اختر صورة",
+    noFileChosen: "لم يتم اختيار ملف",
     receiptLogo: "شعار الإيصال",
     receiptLogoHelp: "اختر شعار المتجر الذي سيظهر أعلى إيصال العميل.",
     receiptLogoFormat: "PNG أو JPEG أو WebP، بحد أقصى 3 MB.",
@@ -754,6 +757,8 @@ const translations = {
     receiptReady: "Receipt Ready",
     receiptReadyHelp: "The transaction was saved and the customer receipt is ready to print.",
     receiptSettings: "Receipt Settings",
+    chooseImage: "Choose image",
+    noFileChosen: "No file chosen",
     receiptLogo: "Receipt Logo",
     receiptLogoHelp: "Choose the store logo displayed at the top of customer receipts.",
     receiptLogoFormat: "PNG, JPEG, or WebP, up to 3 MB.",
@@ -1264,7 +1269,17 @@ document.getElementById("clearSaleBtn").addEventListener("click", () => {
 submitSaleBtn.addEventListener("click", submitSale);
 printReceiptBtn.addEventListener("click", printLastReceipt);
 document.getElementById("printReadyReceiptBtn").addEventListener("click", printLastReceipt);
-receiptLogoInput.addEventListener("change", previewReceiptLogo);
+receiptLogoInput.addEventListener("change", () => {
+  updateReceiptLogoName();
+  previewReceiptLogo();
+});
+
+function updateReceiptLogoName() {
+  if (!receiptLogoName) return;
+  const file = receiptLogoInput.files?.[0];
+  receiptLogoName.textContent = file ? file.name : t("noFileChosen");
+  receiptLogoName.classList.toggle("has-file", Boolean(file));
+}
 document.getElementById("saveReceiptLogoBtn").addEventListener("click", saveReceiptLogo);
 document.getElementById("resetReceiptLogoBtn").addEventListener("click", resetReceiptLogo);
 document.getElementById("categoryForm").addEventListener("submit", async (event) => {
@@ -3221,6 +3236,7 @@ async function previewReceiptLogo(event) {
     state.pendingReceiptLogo = null;
     setReceiptLogoStatus(t("invalidLogo"), "error");
     receiptLogoInput.value = "";
+    updateReceiptLogoName();
     renderReceiptSettings();
     return;
   }
@@ -3231,6 +3247,7 @@ async function previewReceiptLogo(event) {
   } catch {
     state.pendingReceiptLogo = null;
     receiptLogoInput.value = "";
+    updateReceiptLogoName();
     setReceiptLogoStatus(t("invalidLogo"), "error");
     renderReceiptSettings();
   }
@@ -3245,6 +3262,7 @@ async function saveReceiptLogo() {
     state.receiptSettings = await api.patch("/api/settings/receipt-logo", { logoDataUrl: state.pendingReceiptLogo });
     state.pendingReceiptLogo = null;
     receiptLogoInput.value = "";
+    updateReceiptLogoName();
     setReceiptLogoStatus(t("logoSaved"), "success");
     renderReceiptSettings();
   } catch (error) {
@@ -3257,6 +3275,7 @@ async function resetReceiptLogo() {
     state.receiptSettings = await api.patch("/api/settings/receipt-logo", { logoDataUrl: null });
     state.pendingReceiptLogo = null;
     receiptLogoInput.value = "";
+    updateReceiptLogoName();
     setReceiptLogoStatus(t("logoReset"), "success");
     renderReceiptSettings();
   } catch (error) {

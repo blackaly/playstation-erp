@@ -247,14 +247,21 @@
               <div class="receipt-logo-preview">
                 <img id="receiptLogoPreview" src="/assets/raqmna-logo.png" alt="Receipt logo" />
               </div>
-              <label>
-                <span data-i18n="receiptLogo">شعار الإيصال</span>
-                <input id="receiptLogoInput" type="file" accept="image/png,image/jpeg,image/webp" />
+              <div class="receipt-logo-fields">
+                <span class="field-label" data-i18n="receiptLogo">شعار الإيصال</span>
+                <div class="file-field">
+                  <label class="file-trigger" for="receiptLogoInput">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                    <span data-i18n="chooseImage">اختر صورة</span>
+                  </label>
+                  <span class="file-name" id="receiptLogoName" data-i18n="noFileChosen">لم يتم اختيار ملف</span>
+                  <input id="receiptLogoInput" type="file" accept="image/png,image/jpeg,image/webp" />
+                </div>
                 <small data-i18n="receiptLogoFormat">PNG أو JPEG أو WebP، بحد أقصى 3 MB.</small>
-              </label>
-              <div class="actions">
-                <button type="button" class="primary" id="saveReceiptLogoBtn" data-i18n="saveLogo">حفظ الشعار</button>
-                <button type="button" id="resetReceiptLogoBtn" data-i18n="restoreDefaultLogo">استعادة الشعار الافتراضي</button>
+                <div class="actions">
+                  <button type="button" class="primary" id="saveReceiptLogoBtn" data-i18n="saveLogo">حفظ الشعار</button>
+                  <button type="button" id="resetReceiptLogoBtn" data-i18n="restoreDefaultLogo">استعادة الشعار الافتراضي</button>
+                </div>
               </div>
               <p class="sale-status hidden" id="receiptLogoStatus" role="status"></p>
             </div>
