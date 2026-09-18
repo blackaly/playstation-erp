@@ -6497,3 +6497,206 @@ body[data-app-theme="light"] .icon-command:hover {
 body[data-app-theme="light"] .panel-head {
   border-bottom: 0;
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Corners, list density and button treatment
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Radius is layout, not colour, so state it for both themes at a
+   specificity the light-theme colour rules cannot outrank. */
+body[data-app-theme="light"] .panel,
+body[data-app-theme="light"] dialog,
+body[data-app-theme="light"] .dialog-body {
+  border-radius: 12px;
+}
+
+body[data-app-theme="light"] .product,
+body[data-app-theme="light"] .managed-room,
+body[data-app-theme="light"] .managed-user,
+body[data-app-theme="light"] .ledger-row,
+body[data-app-theme="light"] .order,
+body[data-app-theme="light"] .summary-card,
+body[data-app-theme="light"] .cart-row,
+body[data-app-theme="light"] .expense-row,
+body[data-app-theme="light"] .room {
+  border-radius: 10px;
+}
+
+body[data-app-theme="light"] button,
+body[data-app-theme="light"] input,
+body[data-app-theme="light"] select,
+body[data-app-theme="light"] textarea {
+  border-radius: 9px;
+}
+
+body[data-app-theme="light"] .nav-link,
+body[data-app-theme="light"] .nav-search,
+body[data-app-theme="light"] .nav-account,
+body[data-app-theme="light"] .theme-toggle-button {
+  border-radius: 9px;
+}
+
+body[data-app-theme="light"] .nav-icon,
+body[data-app-theme="light"] .nav-avatar,
+body[data-app-theme="light"] .category-chip,
+body[data-app-theme="light"] .console-filter,
+body[data-app-theme="light"] .station-action,
+body[data-app-theme="light"] .status-control {
+  border-radius: 7px;
+}
+
+/* ── Inventory and other long lists ─────────────────────────────────────
+   A card per row put a border around every item inside a bordered panel,
+   which read as boxes within boxes. These are rows in a list, so they get
+   a divider and no chrome of their own. */
+
+.products,
+.managed-rooms,
+.managed-users,
+.ledger,
+.expenses-list {
+  gap: 0;
+}
+
+.products .product,
+.managed-rooms .managed-room,
+.managed-users .managed-user,
+.ledger .ledger-row,
+.expenses-list .expense-row {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--pos-line);
+  background: none;
+  box-shadow: none;
+  padding: 13px 2px;
+  min-height: 0;
+}
+
+.products .product:last-child,
+.managed-rooms .managed-room:last-child,
+.managed-users .managed-user:last-child,
+.ledger .ledger-row:last-child,
+.expenses-list .expense-row:last-child {
+  border-bottom: 0;
+}
+
+/* The ledger keeps its in/out edge, which carries meaning. */
+.ledger .ledger-row.in,
+.ledger .ledger-row.out {
+  padding-inline-start: 11px;
+}
+
+body[data-app-theme="light"] .products .product,
+body[data-app-theme="light"] .managed-rooms .managed-room,
+body[data-app-theme="light"] .managed-users .managed-user,
+body[data-app-theme="light"] .ledger .ledger-row,
+body[data-app-theme="light"] .expenses-list .expense-row {
+  border-bottom-color: var(--line);
+  background: none;
+}
+
+body[data-app-theme="light"] .products .product:last-child,
+body[data-app-theme="light"] .managed-rooms .managed-room:last-child,
+body[data-app-theme="light"] .managed-users .managed-user:last-child,
+body[data-app-theme="light"] .ledger .ledger-row:last-child,
+body[data-app-theme="light"] .expenses-list .expense-row:last-child {
+  border-bottom: 0;
+}
+
+/* Low stock stays legible without a filled card behind it. */
+.product.product-low-stock {
+  background: none;
+}
+
+.product.product-low-stock strong::after {
+  content: "";
+}
+
+/* ── Buttons: flat fills, no glow ───────────────────────────────────── */
+
+button.primary,
+.close-action,
+.tab.selected,
+.nav-link.selected .nav-icon,
+.nav-brand span {
+  background: #1b82d6;
+  border-color: #1b82d6;
+  color: #fff;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+button.primary:hover,
+.close-action:hover {
+  background: #1670bb;
+  border-color: #1670bb;
+  filter: none;
+}
+
+.nav-link.selected {
+  background: rgba(27, 130, 214, 0.12);
+  box-shadow: inset 2px 0 0 #1b82d6;
+}
+
+html[dir="rtl"] .nav-link.selected {
+  box-shadow: inset -2px 0 0 #1b82d6;
+}
+
+.console-filter.selected {
+  background: rgba(27, 130, 214, 0.12);
+  border-color: #2b5f80;
+}
+
+body[data-app-theme="light"] .nav-link.selected,
+body[data-app-theme="light"] .console-filter.selected {
+  background: rgba(27, 130, 214, 0.1);
+  color: var(--ink);
+}
+
+body[data-app-theme="light"] .nav-link.selected .nav-icon {
+  background: #1b82d6;
+  color: #fff;
+}
+
+/* Shift close is the one destructive action here, so it reads red in both
+   themes rather than sharing the neutral outline of everything else. */
+button.danger,
+#closeShiftBtn {
+  background: #d33f4d;
+  border-color: #d33f4d;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+button.danger:hover,
+#closeShiftBtn:hover {
+  background: #b93340;
+  border-color: #b93340;
+  color: #fff;
+}
+
+body[data-app-theme="light"] button.danger,
+body[data-app-theme="light"] #closeShiftBtn {
+  background: #c5283a;
+  border-color: #c5283a;
+  color: #fff;
+}
+
+body[data-app-theme="light"] button.danger:hover,
+body[data-app-theme="light"] #closeShiftBtn:hover {
+  background: #a91f30;
+  border-color: #a91f30;
+}
+
+.low-stock-button {
+  background: var(--pos-surface-2);
+  border-color: #3a2a2a;
+  color: var(--pos-text);
+}
+
+body[data-app-theme="light"] .low-stock-button {
+  background: #fff;
+  border-color: #f1b7b2;
+  color: var(--ink);
+}
