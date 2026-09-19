@@ -1256,7 +1256,7 @@ window.addEventListener("resize", () => {
   LIQUID_GROUPS.forEach(({ container, item, axis }) => {
     document.querySelectorAll(container).forEach((group) => {
       const state = liquidState.get(group);
-      if (state) state.last = null;
+      if (state) liquidLastRect.delete(state.key);
       moveLiquidIndicator(group, group.querySelector(`${item}.selected`), axis);
     });
   });
@@ -1759,16 +1759,17 @@ const LIQUID_GROUPS = [
 ];
 
 const liquidState = new WeakMap();
+const liquidLastRect = new Map();
 
 function syncLiquidIndicators() {
   LIQUID_GROUPS.forEach(({ container, item, axis }) => {
-    document.querySelectorAll(container).forEach((group) => {
-      if (!group.classList.contains("has-liquid")) {
+    document.querySelectorAll(container).forEach((group, index) => {
+      if (!group.classList.contains("has-liquid") || !group.querySelector(".liquid-indicator")) {
         group.classList.add("has-liquid");
         const el = document.createElement("span");
         el.className = "liquid-indicator";
         group.prepend(el);
-        liquidState.set(group, { el, last: null });
+        liquidState.set(group, { el, key: `${container}#${index}` });
       }
       moveLiquidIndicator(group, group.querySelector(`${item}.selected`), axis);
     });
@@ -1778,7 +1779,7 @@ function syncLiquidIndicators() {
 function moveLiquidIndicator(group, target, axis) {
   const state = liquidState.get(group);
   if (!state) return;
-  const { el } = state;
+  const { el, key } = state;
 
   // Nothing selected in this group: fade out and keep the last position so
   // the next move animates from somewhere sensible rather than the corner.
@@ -1795,7 +1796,7 @@ function moveLiquidIndicator(group, target, axis) {
   };
   if (!next.w || !next.h) return;
 
-  const prev = state.last;
+  const prev = liquidLastRect.get(key);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const place = () => {
@@ -1808,7 +1809,7 @@ function moveLiquidIndicator(group, target, axis) {
   if (!prev || reduced || (prev.x === next.x && prev.y === next.y)) {
     place();
     el.classList.add("is-visible");
-    state.last = next;
+    liquidLastRect.set(key, next);
     return;
   }
 
@@ -1835,7 +1836,7 @@ function moveLiquidIndicator(group, target, axis) {
   );
 
   place();
-  state.last = next;
+  liquidLastRect.set(key, next);
 }
 
 
@@ -1982,6 +1983,7 @@ function renderNavigation() {
     pageEl.classList.toggle("selected", pageEl.id === `${state.activePage}Page`);
   });
   renderPageTitle();
+  syncLiquidIndicators();
 }
 
 // The topbar heading names the page being viewed rather than repeating the
@@ -2493,6 +2495,7 @@ function renderSale() {
   document.querySelectorAll(".tab").forEach((button) => {
     button.classList.toggle("selected", button.dataset.saleType === state.saleType);
   });
+  syncLiquidIndicators();
 
   saleRoomFieldEl.classList.toggle("hidden", state.saleType !== "room");
   saleSessionEl.innerHTML = activeSessionOptions();
@@ -2689,6 +2692,7 @@ function renderRooms() {
 
   updateConsoleOrganizer(consoleOrganizerEl, { showCashSale: true });
   roomsEl.innerHTML = visibleDevices.map(renderRoomCard).join("");
+  syncLiquidIndicators();
 }
 
 function renderRoomCard(device) {
