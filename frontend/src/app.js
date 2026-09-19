@@ -1788,11 +1788,19 @@ function moveLiquidIndicator(group, target, axis) {
     return;
   }
 
+  // offsetLeft/Top are measured from the container's border box while an
+  // absolutely positioned child at left:0 sits against its padding box, so on
+  // any bordered container the two disagree. Rects avoid that, and they are
+  // direction-agnostic, which matters for the RTL layout.
+  const groupRect = group.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+  const borderLeft = parseFloat(getComputedStyle(group).borderLeftWidth) || 0;
+  const borderTop = parseFloat(getComputedStyle(group).borderTopWidth) || 0;
   const next = {
-    x: target.offsetLeft,
-    y: target.offsetTop,
-    w: target.offsetWidth,
-    h: target.offsetHeight
+    x: targetRect.left - groupRect.left - borderLeft,
+    y: targetRect.top - groupRect.top - borderTop + group.scrollTop,
+    w: targetRect.width,
+    h: targetRect.height
   };
   if (!next.w || !next.h) return;
 
