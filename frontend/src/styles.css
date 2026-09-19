@@ -8658,3 +8658,99 @@ body[data-app-theme="light"] .reveal-toggle:hover {
 .reveal-toggle[aria-pressed="true"] {
   color: #1b82d6;
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Sign in: language toggle placement and background drift
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* The toggle sat in the form's own flow, so it floated above the logo with
+   nothing to line up against. Lifted to the card's top edge and centred on
+   the same axis as the brand row opposite it. */
+
+.login-workspace {
+  position: relative;
+}
+
+.login-workspace .pre-auth-lang-toggle {
+  position: absolute;
+  top: 34px;
+  inset-inline-end: 34px;
+  z-index: 3;
+  justify-self: auto;
+  height: 34px;
+  align-items: center;
+  margin: 0;
+  background: rgba(125, 136, 148, 0.16);
+}
+
+body[data-app-theme="light"] .login-workspace .pre-auth-lang-toggle {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.login-workspace .lang-toggle-btn {
+  padding: 5px 12px;
+  font-size: 11.5px;
+}
+
+/* The form column starts below the toggle so the two never collide. */
+.login-panel {
+  padding-top: 84px;
+}
+
+/* ── Drifting gradient behind the card ──────────────────────────────────
+   Same treatment as the sidebar rail, so the sign in screen belongs to the
+   same surface rather than sitting on flat colour. */
+
+.login-screen,
+.license-screen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.login-screen::before,
+.license-screen::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: 620px;
+  height: 620px;
+  margin: -310px 0 0 -310px;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.5;
+  background: radial-gradient(circle, #2b8fe0 0%, rgba(43, 143, 224, 0) 70%);
+  animation: authDrift 32s ease-in-out infinite;
+  contain: strict;
+}
+
+body[data-app-theme="light"] .login-screen::before,
+body[data-app-theme="light"] .license-screen::before {
+  opacity: 0.32;
+  background: radial-gradient(circle, rgba(43, 143, 224, 0.85) 0%, rgba(43, 143, 224, 0) 70%);
+}
+
+.login-workspace,
+.license-workspace {
+  position: relative;
+  z-index: 1;
+}
+
+/* Travel in vw and vh so the sweep stays proportional on any window. */
+@keyframes authDrift {
+  0%   { transform: translate3d(-26vw, -14vh, 0) scale(1); }
+  25%  { transform: translate3d(24vw, -8vh, 0) scale(1.18); }
+  50%  { transform: translate3d(28vw, 16vh, 0) scale(0.94); }
+  75%  { transform: translate3d(-18vw, 18vh, 0) scale(1.1); }
+  100% { transform: translate3d(-26vw, -14vh, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-screen::before,
+  .license-screen::before {
+    animation: none;
+  }
+}
