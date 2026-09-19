@@ -75,43 +75,6 @@
       </section>
     </main>
 
-    <header class="topbar hidden" id="topbar">
-      <div class="brand-row">
-        <button class="menu-button" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-        <div>
-          <h1>كافيه بلايستيشن</h1>
-          <p id="connection" class="hidden" data-i18n="connecting">جاري الاتصال...</p>
-        </div>
-      </div>
-      <div class="context-metrics">
-        <div class="context-stat">
-          <span data-i18n="activeShift">الوردية النشطة</span>
-          <strong id="shiftDuration">00:00:00</strong>
-        </div>
-        <div class="context-stat revenue-stat" data-owner-only>
-          <span data-i18n="totalActiveRevenue">إجمالي الإيراد النشط</span>
-          <strong id="activeRevenue">EGP 0</strong>
-        </div>
-      </div>
-      <div class="topbar-actions">
-        <div class="user-badge">
-          <strong id="currentUserName"></strong>
-          <small id="currentUserRole"></small>
-        </div>
-        <button type="button" id="startShiftBtn" class="primary topbar-shift-btn" data-i18n="startShift">بدء وردية</button>
-        <button type="button" id="closeShiftBtn" class="danger topbar-shift-btn" data-i18n="closeShift">إغلاق الوردية</button>
-        <select id="languageSelect" aria-label="Language">
-          <option value="ar">العربية</option>
-          <option value="en">English</option>
-        </select>
-        <div class="clock" id="clock"></div>
-        <button class="logout-button" id="logoutBtn" data-i18n="logout">خروج</button>
-      </div>
-    </header>
 
     <div class="limit-notice hidden" id="limitNotice" role="alert" aria-live="assertive">
       <div>
@@ -166,574 +129,619 @@
           </div>
         </div>
       </nav>
+      <div class="workspace">
+      <header class="topbar hidden" id="topbar">
+        <div class="brand-row">
+          <button class="menu-button" id="menuBtn" aria-label="فتح القائمة" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div>
+            <h1>كافيه بلايستيشن</h1>
+            <p id="connection" class="hidden" data-i18n="connecting">جاري الاتصال...</p>
+          </div>
+        </div>
+        <div class="context-metrics">
+          <div class="context-stat">
+            <span data-i18n="activeShift">الوردية النشطة</span>
+            <strong id="shiftDuration">00:00:00</strong>
+          </div>
+          <div class="context-stat revenue-stat" data-owner-only>
+            <span data-i18n="totalActiveRevenue">إجمالي الإيراد النشط</span>
+            <strong id="activeRevenue">EGP 0</strong>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="user-badge">
+            <strong id="currentUserName"></strong>
+            <small id="currentUserRole"></small>
+          </div>
+          <button type="button" id="startShiftBtn" class="primary topbar-shift-btn" data-i18n="startShift">بدء وردية</button>
+          <button type="button" id="closeShiftBtn" class="danger topbar-shift-btn" data-i18n="closeShift">إغلاق الوردية</button>
+          <select id="languageSelect" aria-label="Language">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+          <div class="clock" id="clock"></div>
+        </div>
+      </header>
 
-      <main class="page page-dashboard selected" id="dashboardPage">
-        <section class="dashboard-layout">
-          <section class="panel dashboard-stations">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="stationGrid">شبكة الأجهزة</h2>
-                <small id="stationSummary"></small>
-              </div>
-              <button id="refreshBtn" class="icon-command" title="Refresh">↻</button>
-            </div>
-            <div id="consoleOrganizer"></div>
-            <div class="rooms" id="rooms" data-overflow-list></div>
-          </section>
-          <aside class="dashboard-cafe-stack">
-            <section class="panel dashboard-cafe-panel">
+        <main class="page page-dashboard selected" id="dashboardPage">
+          <section class="dashboard-layout">
+            <section class="panel dashboard-stations">
               <div class="panel-head">
                 <div>
-                  <h2 data-i18n="cafePos">الكافيه</h2>
-                  <small data-i18n="sale">البيع</small>
+                  <h2 data-i18n="stationGrid">شبكة الأجهزة</h2>
+                  <small id="stationSummary"></small>
                 </div>
-                <strong id="saleTotal">EGP 0</strong>
+                <button id="refreshBtn" class="icon-command" title="Refresh">↻</button>
               </div>
-              <div class="tabs" role="tablist" aria-label="Sale type">
-                <button class="tab selected" id="cashSaleTab" data-sale-type="cash" data-i18n="cashPayment">دفع نقدي</button>
-                <button class="tab" id="roomSaleTab" data-sale-type="room" data-i18n="addToRoom">إضافة إلى غرفة</button>
-              </div>
-              <label id="saleRoomField" class="hidden">
-                <span data-i18n="activeStation">الجهاز النشط</span>
-                <select id="saleSession"></select>
-              </label>
-              <div class="sale-products" id="saleProducts" data-overflow-list></div>
-              <div class="sale-cart" id="saleCart" data-overflow-list></div>
-              <div class="actions">
-                <button type="button" id="clearSaleBtn" data-i18n="clear">مسح</button>
-                <button type="button" id="printReceiptBtn" class="hidden" data-i18n="printReceipt">طباعة آخر إيصال</button>
-                <button type="button" class="primary" id="submitSaleBtn" data-i18n="submitSale">تأكيد البيع</button>
-              </div>
-              <p class="sale-status hidden" id="saleStatus" role="status"></p>
+              <div id="consoleOrganizer"></div>
+              <div class="rooms" id="rooms" data-overflow-list></div>
             </section>
-            <section class="panel kitchen dashboard-kitchen-panel">
-              <div class="panel-head">
-                <h2 data-i18n="kitchen">المطبخ</h2>
-              </div>
-              <div id="orders" data-overflow-list></div>
-            </section>
-          </aside>
-        </section>
-      </main>
-
-      <main class="page page-settings" id="settingsPage" data-owner-only>
-        <section class="inventory-layout">
-          <section class="panel">
-            <div class="panel-head">
-              <h2 data-i18n="rooms">الغرف</h2>
-              <button id="newRoomBtn" data-i18n="addRoom">إضافة غرفة</button>
-            </div>
-            <div id="managedConsoleOrganizer"></div>
-            <div class="managed-rooms" id="managedRooms" data-overflow-list></div>
-          </section>
-          <section class="panel">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="userManagement">إدارة المستخدمين</h2>
-                <small data-i18n="userManagementHelp">إدارة حسابات المالك والموظفين وصلاحيات الدخول.</small>
-              </div>
-              <button id="newUserBtn" data-i18n="addUser">إضافة مستخدم</button>
-            </div>
-            <div class="managed-users" id="managedUsers" data-overflow-list></div>
-          </section>
-          <section class="panel receipt-settings-panel">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="receiptSettings">إعدادات الإيصال</h2>
-                <small data-i18n="receiptLogoHelp">اختر شعار المتجر الذي سيظهر أعلى إيصال العميل.</small>
-              </div>
-            </div>
-            <div class="receipt-logo-settings">
-              <div class="receipt-logo-preview">
-                <img id="receiptLogoPreview" src="/assets/raqmna-logo.png" alt="Receipt logo" />
-              </div>
-              <label>
-                <span data-i18n="receiptLogo">شعار الإيصال</span>
-                <input id="receiptLogoInput" type="file" accept="image/png,image/jpeg,image/webp" />
-                <small data-i18n="receiptLogoFormat">PNG أو JPEG أو WebP، بحد أقصى 3 MB.</small>
-              </label>
-              <div class="actions">
-                <button type="button" class="primary" id="saveReceiptLogoBtn" data-i18n="saveLogo">حفظ الشعار</button>
-                <button type="button" id="resetReceiptLogoBtn" data-i18n="restoreDefaultLogo">استعادة الشعار الافتراضي</button>
-              </div>
-              <p class="sale-status hidden" id="receiptLogoStatus" role="status"></p>
-            </div>
-          </section>
-          <section class="panel backup-settings-panel">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="dataBackup">النسخ الاحتياطي للبيانات</h2>
-                <small data-i18n="dataBackupHelp">نزّل نسخة كاملة من قاعدة بيانات النظام بصيغة SQLite.</small>
-              </div>
-            </div>
-            <div class="actions">
-              <button type="button" class="primary" id="backupDatabaseBtn" data-i18n="backupDatabase">تنزيل نسخة احتياطية</button>
-            </div>
-            <p class="sale-status hidden" id="backupStatus" role="status"></p>
-          </section>
-          <section class="panel about-panel compact-about">
-            <img class="raqmna-logo" src="/assets/raqmna-logo.png" alt="رقمنة" />
-            <div class="about-copy">
-              <h2 data-i18n="aboutRaqmna">عن رقمنة</h2>
-              <p data-i18n="raqmnaDescription">رقمنة هي شركة برمجيات متخصصة في بناء حلول رقمية مبتكرة تساعد الشركات على إدارة أعمالها بكفاءة واحترافية.</p>
-            </div>
-          </section>
-        </section>
-      </main>
-
-      <main class="page page-inventory" id="inventoryPage">
-        <section class="inventory-layout">
-          <section class="panel">
-            <div class="panel-head">
-              <h2 data-i18n="inventory">المخزون</h2>
-              <button id="newProductBtn" data-i18n="addItem" data-owner-only>إضافة صنف</button>
-            </div>
-            <label class="inventory-search">
-              <span data-i18n="searchInventory">بحث المخزون</span>
-              <input id="inventorySearch" type="search" data-i18n-placeholder="searchInventoryPlaceholder" placeholder="اسم الصنف أو التصنيف أو SKU" />
-            </label>
-            <form class="category-form" id="categoryForm" data-owner-only>
-              <input id="categoryName" placeholder="تصنيف جديد" data-i18n-placeholder="newCategory" />
-              <button data-i18n="add">إضافة</button>
-            </form>
-            <div class="categories" id="categories" data-overflow-list></div>
-            <div class="products" id="products" data-overflow-list></div>
-          </section>
-          <section class="panel" data-owner-only>
-            <div class="panel-head">
-              <h2 data-i18n="ledger">حركة المخزون</h2>
-              <div class="panel-head-actions">
-                <button type="button" id="exportLedgerCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
-              </div>
-            </div>
-            <form class="purchase-report-filters" id="ledgerFilters">
-              <label>
-                <span data-i18n="from">من</span>
-                <input type="date" id="ledgerFrom" />
-              </label>
-              <label>
-                <span data-i18n="to">إلى</span>
-                <input type="date" id="ledgerTo" />
-              </label>
-              <label>
-                <span data-i18n="adjustReason">السبب</span>
-                <select id="ledgerReason">
-                  <option value="all" data-i18n="allReasons">كل الأسباب</option>
-                  <option value="opening_stock" data-i18n="reasonOpeningStock">مخزون افتتاحي</option>
-                  <option value="sale" data-i18n="reasonSale">بيع (جهاز)</option>
-                  <option value="cash_sale" data-i18n="reasonCashSale">بيع (تيك أواي)</option>
-                  <option value="customer_return" data-i18n="reasonCustomerReturn">مرتجع عميل</option>
-                  <option value="spoilage" data-i18n="spoilage">إعدام (تالف)</option>
-                  <option value="staff_consumption" data-i18n="staffConsumption">ضيافة موظفين</option>
-                  <option value="audit_correction" data-i18n="auditCorrection">تسوية جرد</option>
-                  <option value="manual_adjustment" data-i18n="reasonManualAdjustment">تعديل يدوي</option>
-                </select>
-              </label>
-              <div class="actions">
-                <button type="submit" class="primary" data-i18n="applyFilters">تطبيق</button>
-                <button type="button" id="resetLedgerFiltersBtn" data-i18n="resetFilters">إعادة ضبط</button>
-              </div>
-            </form>
-            <div class="ledger" id="ledger"></div>
-          </section>
-        </section>
-      </main>
-
-
-      <main class="page page-reports" id="reportsPage">
-        <section class="reports-layout">
-          <section class="panel bill-reports-workspace" data-owner-only>
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="billReport">تقرير الفواتير</h2>
-                <small data-i18n="billReportDescription">تقرير تفصيلي للفواتير حسب الجهاز والموظف والوقت.</small>
-              </div>
-              <div class="panel-head-actions">
-                <button type="button" id="exportBillReportCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
-                <button id="exportBillReportBtn" data-i18n="generateBillReport">توليد التقرير</button>
-              </div>
-            </div>
-            <form class="reports-page-bill-filters" id="billReportFilters">
-              <label>
-                <span data-i18n="startDate">من</span>
-                <input id="billReportFrom" type="date" />
-              </label>
-              <label>
-                <span data-i18n="endDate">إلى</span>
-                <input id="billReportTo" type="date" />
-              </label>
-              <label>
-                <span data-i18n="startHour">من الساعة (اختياري)</span>
-                <input id="billReportFromHour" type="time" />
-              </label>
-              <label>
-                <span data-i18n="endHour">إلى الساعة (اختياري)</span>
-                <input id="billReportToHour" type="time" />
-              </label>
-              <label>
-                <span data-i18n="machineType">نوع الجهاز</span>
-                <select id="billReportMachineType">
-                  <option value="all" data-i18n="allPS">كل الأجهزة</option>
-                  <option value="PS5">PS5</option>
-                  <option value="PS4">PS4</option>
-                  <option value="PS3">PS3</option>
-                  <option value="cafe" data-i18n="cafeOnly">الكافيه فقط</option>
-                </select>
-              </label>
-              <label>
-                <span data-i18n="billStatus">حالة الفواتير</span>
-                <select id="billReportType">
-                  <option value="all" data-i18n="allBills">الكل</option>
-                  <option value="open" data-i18n="openBills">مفتوحة</option>
-                  <option value="closed" data-i18n="closedBills">مغلقة</option>
-                </select>
-              </label>
-              <label id="billReportEmployeeField">
-                <span data-i18n="employee">الموظف</span>
-                <select id="billReportEmployee">
-                  <option value="" data-i18n="allEmployees">كل الموظفين</option>
-                </select>
-              </label>
-              <div class="actions">
-                <button class="primary" data-i18n="applyFilters">تطبيق</button>
-                <button type="button" id="resetBillReportBtn" data-i18n="resetFilters">إعادة ضبط</button>
-              </div>
-            </form>
-            <div class="bill-report-summary hidden" id="billReportSummary"></div>
-          </section>
-        </section>
-      </main>
-
-      <main class="page page-playstation-report" id="playstationReportPage" data-owner-only>
-        <section class="items-sales-layout">
-          <section class="panel">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="playstationReport">تقرير أجهزة البلايستيشن</h2>
-                <small data-i18n="playstationReportDesc">استخدام الغرف والأجهزة، ساعات الذروة، والإيرادات</small>
-              </div>
-              <div class="panel-head-actions">
-                <button type="button" id="exportPlaystationReportCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
-                <button type="button" id="exportPlaystationReportBtn" data-i18n="generateBillReport">توليد التقرير</button>
-              </div>
-            </div>
-            <form class="purchase-report-filters" id="playstationReportFilters">
-              <label>
-                <span data-i18n="from">من</span>
-                <input type="date" id="playstationReportFrom" />
-              </label>
-              <label>
-                <span data-i18n="to">إلى</span>
-                <input type="date" id="playstationReportTo" />
-              </label>
-              <label>
-                <span data-i18n="machineType">نوع الجهاز</span>
-                <select id="playstationReportMachineType">
-                  <option value="all" data-i18n="allPS">كل الأجهزة</option>
-                  <option value="PS5">PS5</option>
-                  <option value="PS4">PS4</option>
-                  <option value="PS3">PS3</option>
-                </select>
-              </label>
-              <div class="actions">
-                <button type="submit" class="primary" id="applyPlaystationReportBtn" data-i18n="applyFilters">تطبيق</button>
-                <button type="button" id="resetPlaystationReportBtn" data-i18n="resetFilters">إعادة ضبط</button>
-              </div>
-            </form>
-            <div id="playstationReportResults">
-              <p class="purchase-report-empty" data-i18n="selectDateRange">اختر نطاق تاريخ لعرض التقرير</p>
-            </div>
-          </section>
-        </section>
-      </main>
-
-      <main class="page page-purchases" id="purchasesPage" data-owner-only>
-        <section class="purchases-layout">
-          <section class="panel purchases-form-panel">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="recordPurchase">تسجيل مشتريات</h2>
-                <small data-i18n="recordPurchaseDesc">سجّل فاتورة شراء جديدة من المورد</small>
-              </div>
-            </div>
-            <form class="purchase-invoice-form" id="purchaseInvoiceForm" autocomplete="off">
-              <div class="purchase-meta-row">
-                <label>
-                  <span data-i18n="supplier">المورد</span>
-                  <div class="purchase-supplier-field">
-                    <select id="purchaseSupplierSelect">
-                      <option value="" data-i18n="selectSupplier">اختر المورد</option>
-                    </select>
-                    <button type="button" id="newSupplierBtn" class="compact-button" data-i18n="newSupplier">+ مورد جديد</button>
+            <aside class="dashboard-cafe-stack">
+              <section class="panel dashboard-cafe-panel">
+                <div class="panel-head">
+                  <div>
+                    <h2 data-i18n="cafePos">الكافيه</h2>
+                    <small data-i18n="sale">البيع</small>
                   </div>
-                </label>
-                <label>
-                  <span data-i18n="invoiceDate">تاريخ الفاتورة</span>
-                  <input type="date" id="purchaseInvoiceDate" />
-                </label>
-              </div>
-              <label>
-                <span data-i18n="notes">ملاحظات</span>
-                <input type="text" id="purchaseInvoiceNotes" data-i18n-placeholder="optional" placeholder="اختياري" />
-              </label>
-              <div class="purchase-items-section">
-                <div class="purchase-items-header">
-                  <strong data-i18n="purchaseItems">أصناف الفاتورة</strong>
-                  <button type="button" id="addPurchaseRowBtn" class="compact-button" data-i18n="addPurchaseItem">+ إضافة صنف</button>
+                  <strong id="saleTotal">EGP 0</strong>
                 </div>
-                <div class="purchase-items-table-wrap">
-                  <table class="purchase-items-table">
-                    <thead>
-                      <tr>
-                        <th data-i18n="productName">اسم الصنف</th>
-                        <th data-i18n="purchasedUnit">وحدة الشراء</th>
-                        <th data-i18n="itemsPerUnit">قطع/وحدة</th>
-                        <th data-i18n="unitsPurchased">الكمية</th>
-                        <th data-i18n="totalBasePieces">إجمالي القطع</th>
-                        <th data-i18n="totalCostEGP">التكلفة (ج.م)</th>
-                        <th data-i18n="costPerPiece">سعر القطعة</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody id="purchaseRowsBody"></tbody>
-                    <tfoot id="purchaseRowsFoot"></tfoot>
-                  </table>
+                <div class="tabs" role="tablist" aria-label="Sale type">
+                  <button class="tab selected" id="cashSaleTab" data-sale-type="cash" data-i18n="cashPayment">دفع نقدي</button>
+                  <button class="tab" id="roomSaleTab" data-sale-type="room" data-i18n="addToRoom">إضافة إلى غرفة</button>
                 </div>
-              </div>
-              <div class="actions purchase-form-actions">
-                <p class="sale-status hidden" id="purchaseFormStatus" role="status"></p>
-                <button type="button" id="savePurchaseBtn" class="primary" data-i18n="savePurchase">حفظ الفاتورة</button>
-              </div>
-            </form>
+                <label id="saleRoomField" class="hidden">
+                  <span data-i18n="activeStation">الجهاز النشط</span>
+                  <select id="saleSession"></select>
+                </label>
+                <div class="sale-products" id="saleProducts" data-overflow-list></div>
+                <div class="sale-cart" id="saleCart" data-overflow-list></div>
+                <div class="actions">
+                  <button type="button" id="clearSaleBtn" data-i18n="clear">مسح</button>
+                  <button type="button" id="printReceiptBtn" class="hidden" data-i18n="printReceipt">طباعة آخر إيصال</button>
+                  <button type="button" class="primary" id="submitSaleBtn" data-i18n="submitSale">تأكيد البيع</button>
+                </div>
+                <p class="sale-status hidden" id="saleStatus" role="status"></p>
+              </section>
+              <section class="panel kitchen dashboard-kitchen-panel">
+                <div class="panel-head">
+                  <h2 data-i18n="kitchen">المطبخ</h2>
+                </div>
+                <div id="orders" data-overflow-list></div>
+              </section>
+            </aside>
           </section>
+        </main>
 
-          <section class="panel purchases-report-panel">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="purchaseReport">تقرير المشتريات</h2>
-                <small data-i18n="purchaseReportDesc">تقرير مشتريات الأصناف</small>
+        <main class="page page-settings" id="settingsPage" data-owner-only>
+          <section class="inventory-layout">
+            <section class="panel">
+              <div class="panel-head">
+                <h2 data-i18n="rooms">الغرف</h2>
+                <button id="newRoomBtn" data-i18n="addRoom">إضافة غرفة</button>
               </div>
-              <div class="panel-head-actions">
-                <button type="button" id="exportPurchaseReportCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
-                <button type="button" id="exportPurchaseReportBtn" data-i18n="generateBillReport">توليد التقرير</button>
+              <div id="managedConsoleOrganizer"></div>
+              <div class="managed-rooms" id="managedRooms" data-overflow-list></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="userManagement">إدارة المستخدمين</h2>
+                  <small data-i18n="userManagementHelp">إدارة حسابات المالك والموظفين وصلاحيات الدخول.</small>
+                </div>
+                <button id="newUserBtn" data-i18n="addUser">إضافة مستخدم</button>
               </div>
-            </div>
-            <form class="purchase-report-filters" id="purchaseReportFilters">
-              <label>
-                <span data-i18n="from">من</span>
-                <input type="date" id="purchaseReportFrom" />
-              </label>
-              <label>
-                <span data-i18n="to">إلى</span>
-                <input type="date" id="purchaseReportTo" />
-              </label>
+              <div class="managed-users" id="managedUsers" data-overflow-list></div>
+            </section>
+            <section class="panel receipt-settings-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="receiptSettings">إعدادات الإيصال</h2>
+                  <small data-i18n="receiptLogoHelp">اختر شعار المتجر الذي سيظهر أعلى إيصال العميل.</small>
+                </div>
+              </div>
+              <div class="receipt-logo-settings">
+                <div class="receipt-logo-preview">
+                  <img id="receiptLogoPreview" src="/assets/raqmna-logo.png" alt="Receipt logo" />
+                </div>
+                <div class="receipt-logo-fields">
+                  <span class="field-label" data-i18n="receiptLogo">شعار الإيصال</span>
+                  <div class="file-field">
+                    <label class="file-trigger" for="receiptLogoInput">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                      <span data-i18n="chooseImage">اختر صورة</span>
+                    </label>
+                    <span class="file-name" id="receiptLogoName" data-i18n="noFileChosen">لم يتم اختيار ملف</span>
+                    <input id="receiptLogoInput" type="file" accept="image/png,image/jpeg,image/webp" />
+                  </div>
+                  <small data-i18n="receiptLogoFormat">PNG أو JPEG أو WebP، بحد أقصى 3 MB.</small>
+                  <div class="actions">
+                    <button type="button" class="primary" id="saveReceiptLogoBtn" data-i18n="saveLogo">حفظ الشعار</button>
+                    <button type="button" id="resetReceiptLogoBtn" data-i18n="restoreDefaultLogo">استعادة الشعار الافتراضي</button>
+                  </div>
+                </div>
+                <p class="sale-status hidden" id="receiptLogoStatus" role="status"></p>
+              </div>
+            </section>
+            <section class="panel backup-settings-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="dataBackup">النسخ الاحتياطي للبيانات</h2>
+                  <small data-i18n="dataBackupHelp">نزّل نسخة كاملة من قاعدة بيانات النظام بصيغة SQLite.</small>
+                </div>
+              </div>
               <div class="actions">
-                <button type="submit" class="primary" id="applyPurchaseReportBtn" data-i18n="applyFilters">تطبيق</button>
+                <button type="button" class="primary" id="backupDatabaseBtn" data-i18n="backupDatabase">تنزيل نسخة احتياطية</button>
               </div>
-            </form>
-            <div id="purchaseReportResults">
-              <p class="purchase-report-empty" data-i18n="selectDateRange">اختر نطاق تاريخ لعرض التقرير</p>
-            </div>
+              <p class="sale-status hidden" id="backupStatus" role="status"></p>
+            </section>
+            <section class="panel about-panel compact-about">
+              <img class="raqmna-logo" src="/assets/raqmna-logo.png" alt="رقمنة" />
+              <div class="about-copy">
+                <h2 data-i18n="aboutRaqmna">عن رقمنة</h2>
+                <p data-i18n="raqmnaDescription">رقمنة هي شركة برمجيات متخصصة في بناء حلول رقمية مبتكرة تساعد الشركات على إدارة أعمالها بكفاءة واحترافية.</p>
+              </div>
+            </section>
           </section>
-        </section>
-      </main>
+        </main>
 
-      <main class="page page-expenses" id="expensesPage" data-owner-only>
-        <section class="purchases-layout">
-          <section class="panel purchases-form-panel">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="addExpense">إضافة نفقة</h2>
-                <small data-i18n="addExpenseDesc">سجّل نفقة تشغيلية مثل الإيجار أو المرتبات أو الفواتير</small>
+        <main class="page page-inventory" id="inventoryPage">
+          <section class="inventory-layout">
+            <section class="panel">
+              <div class="panel-head">
+                <h2 data-i18n="inventory">المخزون</h2>
+                <button id="newProductBtn" data-i18n="addItem" data-owner-only>إضافة صنف</button>
               </div>
-            </div>
-            <form class="expense-form" id="expenseForm" autocomplete="off">
-              <div class="purchase-meta-row">
+              <label class="inventory-search">
+                <span data-i18n="searchInventory">بحث المخزون</span>
+                <input id="inventorySearch" type="search" data-i18n-placeholder="searchInventoryPlaceholder" placeholder="اسم الصنف أو التصنيف أو SKU" />
+              </label>
+              <form class="category-form" id="categoryForm" data-owner-only>
+                <input id="categoryName" placeholder="تصنيف جديد" data-i18n-placeholder="newCategory" />
+                <button data-i18n="add">إضافة</button>
+              </form>
+              <div class="categories" id="categories" data-overflow-list></div>
+              <div class="products" id="products" data-overflow-list></div>
+            </section>
+            <section class="panel" data-owner-only>
+              <div class="panel-head">
+                <h2 data-i18n="ledger">حركة المخزون</h2>
+                <div class="panel-head-actions">
+                  <button type="button" id="exportLedgerCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
+                </div>
+              </div>
+              <form class="purchase-report-filters" id="ledgerFilters">
                 <label>
-                  <span data-i18n="expenseCategory">نوع النفقة</span>
-                  <select id="expenseCategorySelect">
-                    <option value="rent" data-i18n="rent">إيجار</option>
-                    <option value="salaries" data-i18n="salaries">مرتبات</option>
-                    <option value="utilities" data-i18n="utilities">فواتير</option>
-                    <option value="other" data-i18n="otherExpense">أخرى</option>
+                  <span data-i18n="from">من</span>
+                  <input type="date" id="ledgerFrom" />
+                </label>
+                <label>
+                  <span data-i18n="to">إلى</span>
+                  <input type="date" id="ledgerTo" />
+                </label>
+                <label>
+                  <span data-i18n="adjustReason">السبب</span>
+                  <select id="ledgerReason">
+                    <option value="all" data-i18n="allReasons">كل الأسباب</option>
+                    <option value="opening_stock" data-i18n="reasonOpeningStock">مخزون افتتاحي</option>
+                    <option value="sale" data-i18n="reasonSale">بيع (جهاز)</option>
+                    <option value="cash_sale" data-i18n="reasonCashSale">بيع (تيك أواي)</option>
+                    <option value="customer_return" data-i18n="reasonCustomerReturn">مرتجع عميل</option>
+                    <option value="spoilage" data-i18n="spoilage">إعدام (تالف)</option>
+                    <option value="staff_consumption" data-i18n="staffConsumption">ضيافة موظفين</option>
+                    <option value="audit_correction" data-i18n="auditCorrection">تسوية جرد</option>
+                    <option value="manual_adjustment" data-i18n="reasonManualAdjustment">تعديل يدوي</option>
+                  </select>
+                </label>
+                <div class="actions">
+                  <button type="submit" class="primary" data-i18n="applyFilters">تطبيق</button>
+                  <button type="button" id="resetLedgerFiltersBtn" data-i18n="resetFilters">إعادة ضبط</button>
+                </div>
+              </form>
+              <div class="ledger" id="ledger"></div>
+            </section>
+          </section>
+        </main>
+
+
+        <main class="page page-reports" id="reportsPage">
+          <section class="reports-layout">
+            <section class="panel bill-reports-workspace" data-owner-only>
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="billReport">تقرير الفواتير</h2>
+                  <small data-i18n="billReportDescription">تقرير تفصيلي للفواتير حسب الجهاز والموظف والوقت.</small>
+                </div>
+                <div class="panel-head-actions">
+                  <button type="button" id="exportBillReportCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
+                  <button id="exportBillReportBtn" data-i18n="generateBillReport">توليد التقرير</button>
+                </div>
+              </div>
+              <form class="reports-page-bill-filters" id="billReportFilters">
+                <label>
+                  <span data-i18n="startDate">من</span>
+                  <input id="billReportFrom" type="date" />
+                </label>
+                <label>
+                  <span data-i18n="endDate">إلى</span>
+                  <input id="billReportTo" type="date" />
+                </label>
+                <label>
+                  <span data-i18n="startHour">من الساعة (اختياري)</span>
+                  <input id="billReportFromHour" type="time" />
+                </label>
+                <label>
+                  <span data-i18n="endHour">إلى الساعة (اختياري)</span>
+                  <input id="billReportToHour" type="time" />
+                </label>
+                <label>
+                  <span data-i18n="machineType">نوع الجهاز</span>
+                  <select id="billReportMachineType">
+                    <option value="all" data-i18n="allPS">كل الأجهزة</option>
+                    <option value="PS5">PS5</option>
+                    <option value="PS4">PS4</option>
+                    <option value="PS3">PS3</option>
+                    <option value="cafe" data-i18n="cafeOnly">الكافيه فقط</option>
                   </select>
                 </label>
                 <label>
-                  <span data-i18n="expenseDate">التاريخ</span>
-                  <input type="date" id="expenseDateInput" />
+                  <span data-i18n="billStatus">حالة الفواتير</span>
+                  <select id="billReportType">
+                    <option value="all" data-i18n="allBills">الكل</option>
+                    <option value="open" data-i18n="openBills">مفتوحة</option>
+                    <option value="closed" data-i18n="closedBills">مغلقة</option>
+                  </select>
                 </label>
-              </div>
-              <label>
-                <span data-i18n="expenseAmountEGP">المبلغ (ج.م)</span>
-                <input type="number" min="0" step="0.5" id="expenseAmountInput" placeholder="0" />
-              </label>
-              <label>
-                <span data-i18n="notes">ملاحظات</span>
-                <input type="text" id="expenseDescriptionInput" data-i18n-placeholder="optional" placeholder="اختياري" />
-              </label>
-              <div class="actions purchase-form-actions">
-                <p class="sale-status hidden" id="expenseFormStatus" role="status"></p>
-                <button type="button" id="saveExpenseBtn" class="primary" data-i18n="saveExpense">حفظ النفقة</button>
-              </div>
-            </form>
-            <div class="expenses-list-section">
-              <strong data-i18n="recentExpenses">آخر النفقات</strong>
-              <div class="expenses-list" id="expensesList" data-overflow-list></div>
-            </div>
-          </section>
-
-          <section class="panel purchases-report-panel">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="profitLossReport">تقرير الأرباح والخسائر</h2>
-                <small data-i18n="profitLossReportDesc">الإيراد ناقص تكلفة البضاعة ناقص النفقات التشغيلية</small>
-              </div>
-              <div class="panel-head-actions">
-                <button type="button" id="exportProfitLossCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
-                <button type="button" id="exportProfitLossBtn" data-i18n="generateBillReport">توليد التقرير</button>
-              </div>
-            </div>
-            <form class="purchase-report-filters" id="profitLossFilters">
-              <label>
-                <span data-i18n="from">من</span>
-                <input type="date" id="profitLossFrom" />
-              </label>
-              <label>
-                <span data-i18n="to">إلى</span>
-                <input type="date" id="profitLossTo" />
-              </label>
-              <div class="actions">
-                <button type="submit" class="primary" id="applyProfitLossBtn" data-i18n="applyFilters">تطبيق</button>
-              </div>
-            </form>
-            <div id="profitLossResults">
-              <p class="purchase-report-empty" data-i18n="selectDateRange">اختر نطاق تاريخ لعرض التقرير</p>
-            </div>
-          </section>
-        </section>
-      </main>
-
-      <datalist id="productsDatalist"></datalist>
-
-      <!-- ── Items Sales Report ─────────────────────────────────────────── -->
-      <main class="page page-items-sales" id="itemsSalesPage" data-owner-only>
-        <section class="items-sales-layout">
-          <section class="panel">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="itemsSalesReport">تقرير مبيعات الأصناف</h2>
-                <small data-i18n="itemsSalesReportDesc">مبيعات التيك أواي والمضافة على الجهاز مقسمة حسب الصنف</small>
-              </div>
-              <div class="panel-head-actions">
-                <button type="button" id="exportItemsSalesCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
-                <button id="exportItemsSalesBtn" data-i18n="generateBillReport">توليد التقرير</button>
-              </div>
-            </div>
-            <form class="purchase-report-filters" id="itemsSalesFilters">
-              <label>
-                <span data-i18n="from">من</span>
-                <input type="date" id="itemsSalesFrom" />
-              </label>
-              <label>
-                <span data-i18n="to">إلى</span>
-                <input type="date" id="itemsSalesTo" />
-              </label>
-              <div class="actions">
-                <button type="submit" class="primary" id="applyItemsSalesBtn" data-i18n="applyFilters">تطبيق</button>
-              </div>
-            </form>
-            <div id="itemsSalesResults">
-              <p class="purchase-report-empty" data-i18n="selectDateRange">اختر نطاق تاريخ لعرض التقرير</p>
-            </div>
-          </section>
-        </section>
-      </main>
-
-      <!-- ── Items Balance Report ───────────────────────────────────────── -->
-      <main class="page page-items-balance" id="itemsBalancePage" data-owner-only>
-        <section class="items-balance-layout">
-          <section class="panel items-balance-adjust-panel">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="recordAdjustment">تسجيل هالك / تسوية</h2>
-                <small data-i18n="recordAdjustmentDesc">إعدام / ضيافة موظفين / تسوية جرد</small>
-              </div>
-            </div>
-            <form class="adjustment-form" id="adjustmentForm" autocomplete="off">
-              <label>
-                <span data-i18n="productName">الصنف</span>
-                <select id="adjustProductSelect">
-                  <option value="">--</option>
-                </select>
-              </label>
-              <label>
-                <span data-i18n="adjustReason">السبب</span>
-                <select id="adjustReason">
-                  <option value="spoilage" data-i18n="spoilage">إعدام (تالف)</option>
-                  <option value="staff_consumption" data-i18n="staffConsumption">ضيافة موظفين</option>
-                  <option value="audit_correction" data-i18n="auditCorrection">تسوية جرد</option>
-                </select>
-              </label>
-              <label>
-                <span data-i18n="quantity">الكمية</span>
-                <input type="number" id="adjustQty" min="1" value="1" />
-              </label>
-              <label>
-                <span data-i18n="notes">ملاحظات</span>
-                <input type="text" id="adjustNotes" data-i18n-placeholder="optional" placeholder="اختياري" />
-              </label>
-              <div class="actions">
-                <p class="sale-status hidden" id="adjustStatus" role="status"></p>
-                <button type="submit" id="saveAdjustBtn" class="primary" data-i18n="saveAdjustment">حفظ</button>
-              </div>
-            </form>
-          </section>
-          <section class="panel items-balance-report-panel">
-            <div class="panel-head">
-              <div>
-                <h2 data-i18n="itemsBalanceReport">تقرير أرصدة الأصناف</h2>
-                <small data-i18n="itemsBalanceReportDesc">الرصيد الحالي والقيمة التقديرية لكل صنف</small>
-              </div>
-              <button type="button" id="refreshBalanceBtn" class="compact-button" data-i18n="refresh">تحديث</button>
-              <div class="panel-head-actions">
-                <button type="button" id="exportItemsBalanceCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
-                <button type="button" id="exportItemsBalanceBtn" data-i18n="generateBillReport">توليد التقرير</button>
-              </div>
-            </div>
-            <div id="itemsBalanceResults">
-              <p class="purchase-report-empty" data-i18n="loading">جارٍ التحميل...</p>
-            </div>
-          </section>
-        </section>
-      </main>
-
-      <main class="page page-about" id="aboutPage">
-        <section class="about-layout">
-          <section class="panel about-panel">
-            <img class="raqmna-logo" src="/assets/raqmna-logo.png" alt="رقمنة" />
-            <div class="about-copy">
-              <h2 data-i18n="aboutRaqmna">عن رقمنة</h2>
-              <p data-i18n="raqmnaDescription">
-                رقمنة هي شركة برمجيات متخصصة في بناء حلول رقمية مبتكرة تساعد الشركات والمشروعات الصغيرة على إدارة أعمالها بكفاءة واحترافية.
-              </p>
-              <div class="about-points">
-                <div>
-                  <strong data-i18n="softwareDevelopment">تطوير البرمجيات</strong>
-                  <span data-i18n="softwareDevelopmentDesc">تطبيقات ويب وسطح مكتب مصممة حسب احتياج العمل.</span>
+                <label id="billReportEmployeeField">
+                  <span data-i18n="employee">الموظف</span>
+                  <select id="billReportEmployee">
+                    <option value="" data-i18n="allEmployees">كل الموظفين</option>
+                  </select>
+                </label>
+                <div class="actions">
+                  <button class="primary" data-i18n="applyFilters">تطبيق</button>
+                  <button type="button" id="resetBillReportBtn" data-i18n="resetFilters">إعادة ضبط</button>
                 </div>
+              </form>
+              <div class="bill-report-summary hidden" id="billReportSummary"></div>
+            </section>
+          </section>
+        </main>
+
+        <main class="page page-playstation-report" id="playstationReportPage" data-owner-only>
+          <section class="items-sales-layout">
+            <section class="panel">
+              <div class="panel-head">
                 <div>
-                  <strong data-i18n="businessAutomation">أتمتة الأعمال</strong>
-                  <span data-i18n="businessAutomationDesc">تحويل العمليات اليومية إلى أنظمة سهلة وسريعة.</span>
+                  <h2 data-i18n="playstationReport">تقرير أجهزة البلايستيشن</h2>
+                  <small data-i18n="playstationReportDesc">استخدام الغرف والأجهزة، ساعات الذروة، والإيرادات</small>
                 </div>
-                <div>
-                  <strong data-i18n="digitalFuture">مستقبل رقمي</strong>
-                  <span data-i18n="digitalFutureDesc">حلول قابلة للتطوير لدعم نمو الشركات.</span>
+                <div class="panel-head-actions">
+                  <button type="button" id="exportPlaystationReportCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
+                  <button type="button" id="exportPlaystationReportBtn" data-i18n="generateBillReport">توليد التقرير</button>
                 </div>
               </div>
-            </div>
+              <form class="purchase-report-filters" id="playstationReportFilters">
+                <label>
+                  <span data-i18n="from">من</span>
+                  <input type="date" id="playstationReportFrom" />
+                </label>
+                <label>
+                  <span data-i18n="to">إلى</span>
+                  <input type="date" id="playstationReportTo" />
+                </label>
+                <label>
+                  <span data-i18n="machineType">نوع الجهاز</span>
+                  <select id="playstationReportMachineType">
+                    <option value="all" data-i18n="allPS">كل الأجهزة</option>
+                    <option value="PS5">PS5</option>
+                    <option value="PS4">PS4</option>
+                    <option value="PS3">PS3</option>
+                  </select>
+                </label>
+                <div class="actions">
+                  <button type="submit" class="primary" id="applyPlaystationReportBtn" data-i18n="applyFilters">تطبيق</button>
+                  <button type="button" id="resetPlaystationReportBtn" data-i18n="resetFilters">إعادة ضبط</button>
+                </div>
+              </form>
+              <div id="playstationReportResults">
+                <p class="purchase-report-empty" data-i18n="selectDateRange">اختر نطاق تاريخ لعرض التقرير</p>
+              </div>
+            </section>
           </section>
-        </section>
-      </main>
+        </main>
+
+        <main class="page page-purchases" id="purchasesPage" data-owner-only>
+          <section class="purchases-layout">
+            <section class="panel purchases-form-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="recordPurchase">تسجيل مشتريات</h2>
+                  <small data-i18n="recordPurchaseDesc">سجّل فاتورة شراء جديدة من المورد</small>
+                </div>
+              </div>
+              <form class="purchase-invoice-form" id="purchaseInvoiceForm" autocomplete="off">
+                <div class="purchase-meta-row">
+                  <label>
+                    <span data-i18n="supplier">المورد</span>
+                    <div class="purchase-supplier-field">
+                      <select id="purchaseSupplierSelect">
+                        <option value="" data-i18n="selectSupplier">اختر المورد</option>
+                      </select>
+                      <button type="button" id="newSupplierBtn" class="compact-button" data-i18n="newSupplier">+ مورد جديد</button>
+                    </div>
+                  </label>
+                  <label>
+                    <span data-i18n="invoiceDate">تاريخ الفاتورة</span>
+                    <input type="date" id="purchaseInvoiceDate" />
+                  </label>
+                </div>
+                <label>
+                  <span data-i18n="notes">ملاحظات</span>
+                  <input type="text" id="purchaseInvoiceNotes" data-i18n-placeholder="optional" placeholder="اختياري" />
+                </label>
+                <div class="purchase-items-section">
+                  <div class="purchase-items-header">
+                    <strong data-i18n="purchaseItems">أصناف الفاتورة</strong>
+                    <button type="button" id="addPurchaseRowBtn" class="compact-button" data-i18n="addPurchaseItem">+ إضافة صنف</button>
+                  </div>
+                  <div class="purchase-items-table-wrap">
+                    <table class="purchase-items-table">
+                      <thead>
+                        <tr>
+                          <th data-i18n="productName">اسم الصنف</th>
+                          <th data-i18n="purchasedUnit">وحدة الشراء</th>
+                          <th data-i18n="itemsPerUnit">قطع/وحدة</th>
+                          <th data-i18n="unitsPurchased">الكمية</th>
+                          <th data-i18n="totalBasePieces">إجمالي القطع</th>
+                          <th data-i18n="totalCostEGP">التكلفة (ج.م)</th>
+                          <th data-i18n="costPerPiece">سعر القطعة</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody id="purchaseRowsBody"></tbody>
+                      <tfoot id="purchaseRowsFoot"></tfoot>
+                    </table>
+                  </div>
+                </div>
+                <div class="actions purchase-form-actions">
+                  <p class="sale-status hidden" id="purchaseFormStatus" role="status"></p>
+                  <button type="button" id="savePurchaseBtn" class="primary" data-i18n="savePurchase">حفظ الفاتورة</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel purchases-report-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="purchaseReport">تقرير المشتريات</h2>
+                  <small data-i18n="purchaseReportDesc">تقرير مشتريات الأصناف</small>
+                </div>
+                <div class="panel-head-actions">
+                  <button type="button" id="exportPurchaseReportCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
+                  <button type="button" id="exportPurchaseReportBtn" data-i18n="generateBillReport">توليد التقرير</button>
+                </div>
+              </div>
+              <form class="purchase-report-filters" id="purchaseReportFilters">
+                <label>
+                  <span data-i18n="from">من</span>
+                  <input type="date" id="purchaseReportFrom" />
+                </label>
+                <label>
+                  <span data-i18n="to">إلى</span>
+                  <input type="date" id="purchaseReportTo" />
+                </label>
+                <div class="actions">
+                  <button type="submit" class="primary" id="applyPurchaseReportBtn" data-i18n="applyFilters">تطبيق</button>
+                </div>
+              </form>
+              <div id="purchaseReportResults">
+                <p class="purchase-report-empty" data-i18n="selectDateRange">اختر نطاق تاريخ لعرض التقرير</p>
+              </div>
+            </section>
+          </section>
+        </main>
+
+        <main class="page page-expenses" id="expensesPage" data-owner-only>
+          <section class="purchases-layout">
+            <section class="panel purchases-form-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="addExpense">إضافة نفقة</h2>
+                  <small data-i18n="addExpenseDesc">سجّل نفقة تشغيلية مثل الإيجار أو المرتبات أو الفواتير</small>
+                </div>
+              </div>
+              <form class="expense-form" id="expenseForm" autocomplete="off">
+                <div class="purchase-meta-row">
+                  <label>
+                    <span data-i18n="expenseCategory">نوع النفقة</span>
+                    <select id="expenseCategorySelect">
+                      <option value="rent" data-i18n="rent">إيجار</option>
+                      <option value="salaries" data-i18n="salaries">مرتبات</option>
+                      <option value="utilities" data-i18n="utilities">فواتير</option>
+                      <option value="other" data-i18n="otherExpense">أخرى</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span data-i18n="expenseDate">التاريخ</span>
+                    <input type="date" id="expenseDateInput" />
+                  </label>
+                </div>
+                <label>
+                  <span data-i18n="expenseAmountEGP">المبلغ (ج.م)</span>
+                  <input type="number" min="0" step="0.5" id="expenseAmountInput" placeholder="0" />
+                </label>
+                <label>
+                  <span data-i18n="notes">ملاحظات</span>
+                  <input type="text" id="expenseDescriptionInput" data-i18n-placeholder="optional" placeholder="اختياري" />
+                </label>
+                <div class="actions purchase-form-actions">
+                  <p class="sale-status hidden" id="expenseFormStatus" role="status"></p>
+                  <button type="button" id="saveExpenseBtn" class="primary" data-i18n="saveExpense">حفظ النفقة</button>
+                </div>
+              </form>
+              <div class="expenses-list-section">
+                <strong data-i18n="recentExpenses">آخر النفقات</strong>
+                <div class="expenses-list" id="expensesList" data-overflow-list></div>
+              </div>
+            </section>
+
+            <section class="panel purchases-report-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="profitLossReport">تقرير الأرباح والخسائر</h2>
+                  <small data-i18n="profitLossReportDesc">الإيراد ناقص تكلفة البضاعة ناقص النفقات التشغيلية</small>
+                </div>
+                <div class="panel-head-actions">
+                  <button type="button" id="exportProfitLossCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
+                  <button type="button" id="exportProfitLossBtn" data-i18n="generateBillReport">توليد التقرير</button>
+                </div>
+              </div>
+              <form class="purchase-report-filters" id="profitLossFilters">
+                <label>
+                  <span data-i18n="from">من</span>
+                  <input type="date" id="profitLossFrom" />
+                </label>
+                <label>
+                  <span data-i18n="to">إلى</span>
+                  <input type="date" id="profitLossTo" />
+                </label>
+                <div class="actions">
+                  <button type="submit" class="primary" id="applyProfitLossBtn" data-i18n="applyFilters">تطبيق</button>
+                </div>
+              </form>
+              <div id="profitLossResults">
+                <p class="purchase-report-empty" data-i18n="selectDateRange">اختر نطاق تاريخ لعرض التقرير</p>
+              </div>
+            </section>
+          </section>
+        </main>
+
+        <datalist id="productsDatalist"></datalist>
+
+        <!-- ── Items Sales Report ─────────────────────────────────────────── -->
+        <main class="page page-items-sales" id="itemsSalesPage" data-owner-only>
+          <section class="items-sales-layout">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="itemsSalesReport">تقرير مبيعات الأصناف</h2>
+                  <small data-i18n="itemsSalesReportDesc">مبيعات التيك أواي والمضافة على الجهاز مقسمة حسب الصنف</small>
+                </div>
+                <div class="panel-head-actions">
+                  <button type="button" id="exportItemsSalesCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
+                  <button id="exportItemsSalesBtn" data-i18n="generateBillReport">توليد التقرير</button>
+                </div>
+              </div>
+              <form class="purchase-report-filters" id="itemsSalesFilters">
+                <label>
+                  <span data-i18n="from">من</span>
+                  <input type="date" id="itemsSalesFrom" />
+                </label>
+                <label>
+                  <span data-i18n="to">إلى</span>
+                  <input type="date" id="itemsSalesTo" />
+                </label>
+                <div class="actions">
+                  <button type="submit" class="primary" id="applyItemsSalesBtn" data-i18n="applyFilters">تطبيق</button>
+                </div>
+              </form>
+              <div id="itemsSalesResults">
+                <p class="purchase-report-empty" data-i18n="selectDateRange">اختر نطاق تاريخ لعرض التقرير</p>
+              </div>
+            </section>
+          </section>
+        </main>
+
+        <!-- ── Items Balance Report ───────────────────────────────────────── -->
+        <main class="page page-items-balance" id="itemsBalancePage" data-owner-only>
+          <section class="items-balance-layout">
+            <section class="panel items-balance-adjust-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="recordAdjustment">تسجيل هالك / تسوية</h2>
+                  <small data-i18n="recordAdjustmentDesc">إعدام / ضيافة موظفين / تسوية جرد</small>
+                </div>
+              </div>
+              <form class="adjustment-form" id="adjustmentForm" autocomplete="off">
+                <label>
+                  <span data-i18n="productName">الصنف</span>
+                  <select id="adjustProductSelect">
+                    <option value="">--</option>
+                  </select>
+                </label>
+                <label>
+                  <span data-i18n="adjustReason">السبب</span>
+                  <select id="adjustReason">
+                    <option value="spoilage" data-i18n="spoilage">إعدام (تالف)</option>
+                    <option value="staff_consumption" data-i18n="staffConsumption">ضيافة موظفين</option>
+                    <option value="audit_correction" data-i18n="auditCorrection">تسوية جرد</option>
+                  </select>
+                </label>
+                <label>
+                  <span data-i18n="quantity">الكمية</span>
+                  <input type="number" id="adjustQty" min="1" value="1" />
+                </label>
+                <label>
+                  <span data-i18n="notes">ملاحظات</span>
+                  <input type="text" id="adjustNotes" data-i18n-placeholder="optional" placeholder="اختياري" />
+                </label>
+                <div class="actions">
+                  <p class="sale-status hidden" id="adjustStatus" role="status"></p>
+                  <button type="submit" id="saveAdjustBtn" class="primary" data-i18n="saveAdjustment">حفظ</button>
+                </div>
+              </form>
+            </section>
+            <section class="panel items-balance-report-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="itemsBalanceReport">تقرير أرصدة الأصناف</h2>
+                  <small data-i18n="itemsBalanceReportDesc">الرصيد الحالي والقيمة التقديرية لكل صنف</small>
+                </div>
+                <button type="button" id="refreshBalanceBtn" class="compact-button" data-i18n="refresh">تحديث</button>
+                <div class="panel-head-actions">
+                  <button type="button" id="exportItemsBalanceCsvBtn" class="compact-button" data-i18n="exportCsv">تصدير CSV</button>
+                  <button type="button" id="exportItemsBalanceBtn" data-i18n="generateBillReport">توليد التقرير</button>
+                </div>
+              </div>
+              <div id="itemsBalanceResults">
+                <p class="purchase-report-empty" data-i18n="loading">جارٍ التحميل...</p>
+              </div>
+            </section>
+          </section>
+        </main>
+
+        <main class="page page-about" id="aboutPage">
+          <section class="about-layout">
+            <section class="panel about-panel">
+              <img class="raqmna-logo" src="/assets/raqmna-logo.png" alt="رقمنة" />
+              <div class="about-copy">
+                <h2 data-i18n="aboutRaqmna">عن رقمنة</h2>
+                <p data-i18n="raqmnaDescription">
+                  رقمنة هي شركة برمجيات متخصصة في بناء حلول رقمية مبتكرة تساعد الشركات والمشروعات الصغيرة على إدارة أعمالها بكفاءة واحترافية.
+                </p>
+                <div class="about-points">
+                  <div>
+                    <strong data-i18n="softwareDevelopment">تطوير البرمجيات</strong>
+                    <span data-i18n="softwareDevelopmentDesc">تطبيقات ويب وسطح مكتب مصممة حسب احتياج العمل.</span>
+                  </div>
+                  <div>
+                    <strong data-i18n="businessAutomation">أتمتة الأعمال</strong>
+                    <span data-i18n="businessAutomationDesc">تحويل العمليات اليومية إلى أنظمة سهلة وسريعة.</span>
+                  </div>
+                  <div>
+                    <strong data-i18n="digitalFuture">مستقبل رقمي</strong>
+                    <span data-i18n="digitalFutureDesc">حلول قابلة للتطوير لدعم نمو الشركات.</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </section>
+        </main>
+      </div>
     </div>
 
     <dialog id="supplierDialog">

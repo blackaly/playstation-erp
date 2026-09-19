@@ -113,6 +113,7 @@ const submitSaleBtn = document.getElementById("submitSaleBtn");
 const printReceiptBtn = document.getElementById("printReceiptBtn");
 const receiptReadyDialog = document.getElementById("receiptReadyDialog");
 const receiptLogoInput = document.getElementById("receiptLogoInput");
+const receiptLogoName = document.getElementById("receiptLogoName");
 const receiptLogoPreview = document.getElementById("receiptLogoPreview");
 const receiptLogoStatus = document.getElementById("receiptLogoStatus");
 const saleRoomFieldEl = document.getElementById("saleRoomField");
@@ -286,11 +287,14 @@ const translations = {
     submitSale: "تأكيد البيع",
     submittingSale: "جاري تأكيد البيع...",
     saleCompleted: "تم تأكيد البيع بنجاح.",
+    startShiftBeforeOrder: "ابدأ الوردية أولاً قبل إضافة طلبات.",
     startShiftBeforeSale: "يجب بدء وردية قبل تأكيد البيع.",
     printReceipt: "طباعة الإيصال",
     receiptReady: "الإيصال جاهز",
     receiptReadyHelp: "تم حفظ العملية ويمكن الآن طباعة إيصال العميل.",
     receiptSettings: "إعدادات الإيصال",
+    chooseImage: "اختر صورة",
+    noFileChosen: "لم يتم اختيار ملف",
     receiptLogo: "شعار الإيصال",
     receiptLogoHelp: "اختر شعار المتجر الذي سيظهر أعلى إيصال العميل.",
     receiptLogoFormat: "PNG أو JPEG أو WebP، بحد أقصى 3 MB.",
@@ -747,11 +751,14 @@ const translations = {
     submitSale: "Submit Sale",
     submittingSale: "Submitting sale...",
     saleCompleted: "Sale completed successfully.",
+    startShiftBeforeOrder: "Start a shift before adding orders.",
     startShiftBeforeSale: "Start a shift before confirming a sale.",
     printReceipt: "Print Receipt",
     receiptReady: "Receipt Ready",
     receiptReadyHelp: "The transaction was saved and the customer receipt is ready to print.",
     receiptSettings: "Receipt Settings",
+    chooseImage: "Choose image",
+    noFileChosen: "No file chosen",
     receiptLogo: "Receipt Logo",
     receiptLogoHelp: "Choose the store logo displayed at the top of customer receipts.",
     receiptLogoFormat: "PNG, JPEG, or WebP, up to 3 MB.",
@@ -1155,7 +1162,6 @@ lowStockNoticeOpenBtn.addEventListener("click", () => {
 lowStockNoticeDismissBtn.addEventListener("click", hideLowStockNotice);
 licenseForm.addEventListener("submit", activateLicense);
 loginForm.addEventListener("submit", login);
-document.getElementById("logoutBtn").addEventListener("click", logout);
 document.getElementById("navLogoutBtn")?.addEventListener("click", logout);
 document.getElementById("stationSearch")?.addEventListener("input", (event) => {
   state.stationSearch = event.target.value;
@@ -1246,6 +1252,14 @@ document.getElementById("inventorySearch").addEventListener("input", (event) => 
 window.addEventListener("resize", () => {
   snapshotScrollPositions();
   scheduleOverflowLimits();
+  // Positions are measured in pixels, so a reflow invalidates them.
+  LIQUID_GROUPS.forEach(({ container, item, axis }) => {
+    document.querySelectorAll(container).forEach((group) => {
+      const state = liquidState.get(group);
+      if (state) liquidLastRect.delete(state.key);
+      moveLiquidIndicator(group, group.querySelector(`${item}.selected`), axis);
+    });
+  });
 });
 document.querySelectorAll(".tab").forEach((button) => {
   button.addEventListener("click", () => {
@@ -1262,7 +1276,17 @@ document.getElementById("clearSaleBtn").addEventListener("click", () => {
 submitSaleBtn.addEventListener("click", submitSale);
 printReceiptBtn.addEventListener("click", printLastReceipt);
 document.getElementById("printReadyReceiptBtn").addEventListener("click", printLastReceipt);
-receiptLogoInput.addEventListener("change", previewReceiptLogo);
+receiptLogoInput.addEventListener("change", () => {
+  updateReceiptLogoName();
+  previewReceiptLogo();
+});
+
+function updateReceiptLogoName() {
+  if (!receiptLogoName) return;
+  const file = receiptLogoInput.files?.[0];
+  receiptLogoName.textContent = file ? file.name : t("noFileChosen");
+  receiptLogoName.classList.toggle("has-file", Boolean(file));
+}
 document.getElementById("saveReceiptLogoBtn").addEventListener("click", saveReceiptLogo);
 document.getElementById("resetReceiptLogoBtn").addEventListener("click", resetReceiptLogo);
 document.getElementById("categoryForm").addEventListener("submit", async (event) => {
@@ -1724,6 +1748,106 @@ function enhanceNumberInputs(root = document) {
   });
 }
 
+// ── Liquid selection indicator ────────────────────────────────────────
+// One highlight per group rather than a fill on each item. It travels to
+// whichever item is selected, stretching along the axis it moves on and
+// settling back, so the selection reads as a single body of colour moving.
+const LIQUID_GROUPS = [
+  { container: ".nav-links", item: ".nav-link", axis: "y" },
+  { container: ".tabs", item: ".tab", axis: "x" },
+  { container: ".console-filter-track", item: ".console-filter", axis: "x" }
+];
+
+const liquidState = new WeakMap();
+const liquidLastRect = new Map();
+
+function syncLiquidIndicators() {
+  LIQUID_GROUPS.forEach(({ container, item, axis }) => {
+    document.querySelectorAll(container).forEach((group, index) => {
+      if (!group.classList.contains("has-liquid") || !group.querySelector(".liquid-indicator")) {
+        group.classList.add("has-liquid");
+        const el = document.createElement("span");
+        el.className = "liquid-indicator";
+        group.prepend(el);
+        liquidState.set(group, { el, key: `${container}#${index}` });
+      }
+      moveLiquidIndicator(group, group.querySelector(`${item}.selected`), axis);
+    });
+  });
+}
+
+function moveLiquidIndicator(group, target, axis) {
+  const state = liquidState.get(group);
+  if (!state) return;
+  const { el, key } = state;
+
+  // Nothing selected in this group: fade out and keep the last position so
+  // the next move animates from somewhere sensible rather than the corner.
+  if (!target || target.offsetParent === null) {
+    el.classList.remove("is-visible");
+    return;
+  }
+
+  // offsetLeft/Top are measured from the container's border box while an
+  // absolutely positioned child at left:0 sits against its padding box, so on
+  // any bordered container the two disagree. Rects avoid that, and they are
+  // direction-agnostic, which matters for the RTL layout.
+  const groupRect = group.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+  const borderLeft = parseFloat(getComputedStyle(group).borderLeftWidth) || 0;
+  const borderTop = parseFloat(getComputedStyle(group).borderTopWidth) || 0;
+  const next = {
+    x: targetRect.left - groupRect.left - borderLeft,
+    y: targetRect.top - groupRect.top - borderTop + group.scrollTop,
+    w: targetRect.width,
+    h: targetRect.height
+  };
+  if (!next.w || !next.h) return;
+
+  const prev = liquidLastRect.get(key);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const place = () => {
+    el.style.width = `${next.w}px`;
+    el.style.height = `${next.h}px`;
+    el.style.transform = `translate3d(${next.x}px, ${next.y}px, 0)`;
+  };
+
+  // First paint, a reduced-motion preference, or no real movement: just set it.
+  if (!prev || reduced || (prev.x === next.x && prev.y === next.y)) {
+    place();
+    el.classList.add("is-visible");
+    liquidLastRect.set(key, next);
+    return;
+  }
+
+  const distance = axis === "y" ? Math.abs(next.y - prev.y) : Math.abs(next.x - prev.x);
+  // Stretch grows with distance but is capped, so a jump across a long list
+  // does not smear the shape the length of the sidebar.
+  const stretch = Math.min(1 + distance / 260, 1.45);
+  const squash = 1 / (1 + (stretch - 1) * 0.55);
+  const midScale = axis === "y" ? `scaleY(${stretch}) scaleX(${squash})` : `scaleX(${stretch}) scaleY(${squash})`;
+
+  el.classList.add("is-visible");
+  el.animate(
+    [
+      { width: `${prev.w}px`, height: `${prev.h}px`, transform: `translate3d(${prev.x}px, ${prev.y}px, 0)` },
+      {
+        width: `${(prev.w + next.w) / 2}px`,
+        height: `${(prev.h + next.h) / 2}px`,
+        transform: `translate3d(${(prev.x + next.x) / 2}px, ${(prev.y + next.y) / 2}px, 0) ${midScale}`,
+        offset: 0.5
+      },
+      { width: `${next.w}px`, height: `${next.h}px`, transform: `translate3d(${next.x}px, ${next.y}px, 0)` }
+    ],
+    { duration: 460, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+  );
+
+  place();
+  liquidLastRect.set(key, next);
+}
+
+
 function render() {
   snapshotScrollPositions();
   applyTranslations();
@@ -1748,6 +1872,7 @@ function render() {
   checkLowStockAlerts();
   scheduleOverflowLimits();
   enhanceNumberInputs();
+  syncLiquidIndicators();
 }
 
 function renderPermissions() {
@@ -1866,6 +1991,7 @@ function renderNavigation() {
     pageEl.classList.toggle("selected", pageEl.id === `${state.activePage}Page`);
   });
   renderPageTitle();
+  syncLiquidIndicators();
 }
 
 // The topbar heading names the page being viewed rather than repeating the
@@ -2377,6 +2503,7 @@ function renderSale() {
   document.querySelectorAll(".tab").forEach((button) => {
     button.classList.toggle("selected", button.dataset.saleType === state.saleType);
   });
+  syncLiquidIndicators();
 
   saleRoomFieldEl.classList.toggle("hidden", state.saleType !== "room");
   saleSessionEl.innerHTML = activeSessionOptions();
@@ -2573,6 +2700,7 @@ function renderRooms() {
 
   updateConsoleOrganizer(consoleOrganizerEl, { showCashSale: true });
   roomsEl.innerHTML = visibleDevices.map(renderRoomCard).join("");
+  syncLiquidIndicators();
 }
 
 function renderRoomCard(device) {
@@ -3219,6 +3347,7 @@ async function previewReceiptLogo(event) {
     state.pendingReceiptLogo = null;
     setReceiptLogoStatus(t("invalidLogo"), "error");
     receiptLogoInput.value = "";
+    updateReceiptLogoName();
     renderReceiptSettings();
     return;
   }
@@ -3229,6 +3358,7 @@ async function previewReceiptLogo(event) {
   } catch {
     state.pendingReceiptLogo = null;
     receiptLogoInput.value = "";
+    updateReceiptLogoName();
     setReceiptLogoStatus(t("invalidLogo"), "error");
     renderReceiptSettings();
   }
@@ -3243,6 +3373,7 @@ async function saveReceiptLogo() {
     state.receiptSettings = await api.patch("/api/settings/receipt-logo", { logoDataUrl: state.pendingReceiptLogo });
     state.pendingReceiptLogo = null;
     receiptLogoInput.value = "";
+    updateReceiptLogoName();
     setReceiptLogoStatus(t("logoSaved"), "success");
     renderReceiptSettings();
   } catch (error) {
@@ -3255,6 +3386,7 @@ async function resetReceiptLogo() {
     state.receiptSettings = await api.patch("/api/settings/receipt-logo", { logoDataUrl: null });
     state.pendingReceiptLogo = null;
     receiptLogoInput.value = "";
+    updateReceiptLogoName();
     setReceiptLogoStatus(t("logoReset"), "success");
     renderReceiptSettings();
   } catch (error) {
@@ -3559,19 +3691,32 @@ function getActiveBill(sessionId) {
 }
 
 window.pauseSession = async function pauseSession(sessionId) {
-  await api.post(`/api/sessions/${sessionId}/pause`, {});
-  await loadAll();
+  try {
+    await api.post(`/api/sessions/${sessionId}/pause`, {});
+    await loadAll();
+  } catch (error) {
+    showToast(error.message, "error");
+  }
 };
 
 window.resumeSession = async function resumeSession(sessionId) {
-  await api.post(`/api/sessions/${sessionId}/resume`, {});
-  await loadAll();
+  try {
+    await api.post(`/api/sessions/${sessionId}/resume`, {});
+    await loadAll();
+  } catch (error) {
+    showToast(error.message, "error");
+  }
 };
 
 window.transferSession = async function transferSession(sessionId) {
   const targetDeviceId = Number(document.getElementById(`transfer-${sessionId}`).value);
-  await api.post(`/api/sessions/${sessionId}/transfer`, { targetDeviceId });
-  await loadAll();
+  try {
+    await api.post(`/api/sessions/${sessionId}/transfer`, { targetDeviceId });
+    await loadAll();
+  } catch (error) {
+    showToast(error.message, "error");
+    return;
+  }
 };
 
 window.setDeviceStatus = async function setDeviceStatus(deviceId, status) {
@@ -3584,12 +3729,37 @@ window.removeRoom = async function removeRoom(deviceId) {
   await loadAll();
 };
 
+
+// Transient message for actions that happen away from the sale panel, such
+// as the coffee corner on a room card, which has no status line of its own.
+let toastTimer = null;
+function showToast(message, kind = "warn") {
+  document.querySelector(".app-toast")?.remove();
+  const el = document.createElement("div");
+  el.className = `app-toast toast-${kind}`;
+  el.setAttribute("role", "status");
+  el.textContent = message;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 4000);
+}
+
 window.addItem = async function addItem(sessionId, productId) {
-  await api.post("/api/orders", {
-    sessionId,
-    items: [{ productId, quantity: 1 }]
-  });
-  await loadAll();
+  // Ordering requires an open shift. Without this the request fails on the
+  // server and the click looks like it simply did nothing.
+  if (!state.activeShift) {
+    showToast(t("startShiftBeforeOrder"), "warn");
+    return;
+  }
+  try {
+    await api.post("/api/orders", {
+      sessionId,
+      items: [{ productId, quantity: 1 }]
+    });
+    await loadAll();
+  } catch (error) {
+    showToast(error.message, "error");
+  }
 };
 
 window.returnCafeItem = async function returnCafeItem(sessionId, productId, unitPrice) {
