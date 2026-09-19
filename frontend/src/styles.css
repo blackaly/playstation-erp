@@ -7381,7 +7381,7 @@ body[data-app-theme="light"] .tabs {
   box-shadow: none;
 }
 
-body[data-app-theme="light"] button:not(.primary):not(.danger):not(.nav-link):not(.tab):not(.icon-command):not(.chip-remove):not(.num-step):not(.theme-toggle-button):not(.file-trigger) {
+body[data-app-theme="light"] button:not(.primary):not(.danger):not(.nav-link):not(.tab):not(.icon-command):not(.chip-remove):not(.num-step):not(.theme-toggle-button):not(.file-trigger):not(.lang-toggle-btn):not(.reveal-toggle) {
   border: 1px solid var(--line);
   box-shadow: none;
 }
@@ -8136,4 +8136,994 @@ body[data-app-theme="light"] .console-filter-track,
 body:not([data-app-theme="light"]) .console-filter-track {
   -webkit-mask-image: none;
   mask-image: none;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Sign in and licence screens
+   One rounded card floating on the page: a blue gradient panel carrying
+   the brand and the station preview, and a clean surface holding the
+   form. Both themes share the layout; only the form side changes colour.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.login-screen,
+.license-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: #0a0c0f;
+}
+
+body[data-app-theme="light"] .login-screen,
+body[data-app-theme="light"] .license-screen {
+  background: #eef2f7;
+}
+
+.login-workspace {
+  width: min(1020px, 100%);
+  min-height: 596px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+  overflow: hidden;
+  border: 0;
+  border-radius: 26px;
+  background: var(--pos-surface);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 18px 50px rgba(0, 0, 0, 0.34);
+}
+
+body[data-app-theme="light"] .login-workspace {
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 18px 50px rgba(15, 23, 42, 0.13);
+}
+
+/* ── Left panel ─────────────────────────────────────────────────────── */
+
+.login-context,
+body[data-app-theme="light"] .login-context {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-content: stretch;
+  gap: 0;
+  padding: 34px;
+  border: 0;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(145deg, #1866c4 0%, #1b82d6 42%, #45c6ff 100%);
+}
+
+.login-context::after {
+  content: "";
+  position: absolute;
+  inset: auto -20% -35% -10%;
+  height: 70%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 30% 100%, rgba(255, 255, 255, 0.28), transparent 62%);
+}
+
+.login-brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.login-brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  color: #1866c4;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.login-brand strong,
+body[data-app-theme="light"] .login-brand strong {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.login-brand small,
+body[data-app-theme="light"] .login-brand small {
+  margin-top: 1px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+}
+
+.login-hero {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  display: grid;
+  gap: 12px;
+  padding-bottom: 26px;
+}
+
+.login-pill {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.login-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7ef0c0;
+}
+
+.login-hero h2,
+body[data-app-theme="light"] .login-hero h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.login-hero p,
+body[data-app-theme="light"] .login-hero p {
+  margin: 0;
+  max-width: 34ch;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* ── Station preview ────────────────────────────────────────────────── */
+
+.login-preview {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.preview-station,
+.preview-station.active,
+.preview-station.paused,
+body[data-app-theme="light"] .preview-station {
+  min-height: 116px;
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  padding: 13px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+  animation: none;
+}
+
+/* The first card is picked out, the way the current step is in the
+   reference, so the row reads as one highlighted and two waiting. */
+.preview-station.ready,
+body[data-app-theme="light"] .preview-station.ready {
+  background: #fff;
+}
+
+.preview-station small,
+body[data-app-theme="light"] .preview-station small {
+  color: rgba(255, 255, 255, 0.75);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.preview-station strong,
+body[data-app-theme="light"] .preview-station strong {
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.preview-station span,
+body[data-app-theme="light"] .preview-station span {
+  color: rgba(255, 255, 255, 0.82);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.preview-station.ready small,
+body[data-app-theme="light"] .preview-station.ready small { color: #64748b; }
+.preview-station.ready strong,
+body[data-app-theme="light"] .preview-station.ready strong { color: #0f172a; }
+.preview-station.ready span,
+body[data-app-theme="light"] .preview-station.ready span { color: #1b82d6; }
+
+/* ── Form panel ─────────────────────────────────────────────────────── */
+
+.login-panel,
+body[data-app-theme="light"] .login-panel {
+  width: auto;
+  display: grid;
+  align-content: center;
+  gap: 15px;
+  padding: 40px 38px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--pos-surface);
+  color: var(--pos-text);
+}
+
+body[data-app-theme="light"] .login-panel {
+  background: #fff;
+  color: var(--ink);
+}
+
+.pre-auth-lang-toggle {
+  justify-self: end;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  margin-bottom: 2px;
+  border-radius: 9px;
+  background: rgba(125, 136, 148, 0.14);
+}
+
+.lang-toggle-btn {
+  min-height: 0;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--pos-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.lang-toggle-btn.selected {
+  background: #1b82d6;
+  border-color: transparent;
+  color: #fff;
+}
+
+.login-logo {
+  justify-self: start;
+  width: min(128px, 46%);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.login-heading {
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.login-kicker {
+  color: #1b82d6;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.login-panel h1,
+body[data-app-theme="light"] .login-panel h1 {
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.login-panel p,
+body[data-app-theme="light"] .login-panel p {
+  color: var(--pos-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+body[data-app-theme="light"] .login-panel p {
+  color: #64748b;
+}
+
+.login-panel label,
+body[data-app-theme="light"] .login-panel label {
+  gap: 6px;
+  color: var(--pos-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+body[data-app-theme="light"] .login-panel label {
+  color: var(--ink);
+}
+
+.login-input,
+body[data-app-theme="light"] .login-input {
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  min-height: 46px;
+  border: 1px solid var(--pos-line);
+  border-radius: 11px;
+  background: var(--pos-surface-2);
+}
+
+body[data-app-theme="light"] .login-input {
+  border-color: var(--line);
+  background: #f8fafc;
+}
+
+.login-input:focus-within {
+  border-color: #1b82d6;
+  box-shadow: 0 0 0 3px rgba(27, 130, 214, 0.14);
+}
+
+.login-input > span {
+  display: grid;
+  place-items: center;
+  color: var(--pos-muted);
+}
+
+.login-input:focus-within > span {
+  color: #1b82d6;
+}
+
+.login-input input {
+  min-height: 44px;
+  padding-inline: 0 12px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+}
+
+.login-submit,
+body[data-app-theme="light"] .login-submit {
+  min-height: 46px;
+  margin-top: 4px;
+  border-radius: 11px;
+  background: #1b82d6;
+  border-color: #1b82d6;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.login-submit:hover {
+  background: #1670bb;
+  border-color: #1670bb;
+}
+
+.login-footnote,
+body[data-app-theme="light"] .login-footnote {
+  margin-top: 2px;
+  color: var(--pos-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.login-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: rgba(211, 63, 77, 0.12);
+  color: #ff9ba4;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+body[data-app-theme="light"] .login-error {
+  background: #fff1f0;
+  color: #b42318;
+}
+
+/* ── Licence card ───────────────────────────────────────────────────── */
+
+.license-workspace {
+  width: min(520px, 100%);
+}
+
+.license-card,
+body[data-app-theme="light"] .license-card {
+  gap: 15px;
+  padding: 36px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--pos-surface);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 18px 50px rgba(0, 0, 0, 0.34);
+}
+
+body[data-app-theme="light"] .license-card {
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 18px 50px rgba(15, 23, 42, 0.13);
+}
+
+.license-form textarea {
+  border-radius: 11px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+@media (max-width: 920px) {
+  .login-workspace {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .login-context {
+    display: none;
+  }
+
+  .login-panel {
+    min-height: 0;
+    padding: 32px 22px;
+  }
+}
+
+/* The Raqmna mark is dark artwork on transparency, so it needs a light
+   plate to stay legible on the dark form panel. On the light panel it sits
+   directly on the surface with no plate. */
+
+.login-logo,
+body[data-app-theme="light"] .login-logo {
+  justify-self: start;
+  width: auto;
+  height: 40px;
+  max-width: 62%;
+  object-fit: contain;
+  object-position: left center;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+html[dir="rtl"] .login-logo {
+  justify-self: end;
+  object-position: right center;
+}
+
+body[data-app-theme="light"] .login-logo {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  height: 42px;
+}
+
+.license-card .login-logo {
+  justify-self: center;
+  object-position: center;
+}
+
+/* ── Password reveal ────────────────────────────────────────────────── */
+
+.login-input.has-reveal,
+body[data-app-theme="light"] .login-input.has-reveal {
+  grid-template-columns: 38px minmax(0, 1fr) 42px;
+}
+
+.reveal-toggle {
+  width: 42px;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--pos-muted);
+  cursor: pointer;
+}
+
+.reveal-toggle:hover {
+  color: var(--pos-text);
+  background: none;
+}
+
+.reveal-toggle:focus-visible {
+  outline: 2px solid #1b82d6;
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+body[data-app-theme="light"] .reveal-toggle {
+  background: none;
+  border: 0;
+  color: #64748b;
+}
+
+body[data-app-theme="light"] .reveal-toggle:hover {
+  color: var(--ink);
+  background: none;
+}
+
+.reveal-toggle[aria-pressed="true"] {
+  color: #1b82d6;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Sign in: language toggle placement and background drift
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* The toggle sat in the form's own flow, so it floated above the logo with
+   nothing to line up against. Lifted to the card's top edge and centred on
+   the same axis as the brand row opposite it. */
+
+.login-workspace {
+  position: relative;
+}
+
+.login-workspace .pre-auth-lang-toggle {
+  position: absolute;
+  top: 34px;
+  inset-inline-end: 34px;
+  z-index: 3;
+  justify-self: auto;
+  height: 34px;
+  align-items: center;
+  margin: 0;
+  background: rgba(125, 136, 148, 0.16);
+}
+
+body[data-app-theme="light"] .login-workspace .pre-auth-lang-toggle {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.login-workspace .lang-toggle-btn {
+  padding: 5px 12px;
+  font-size: 11.5px;
+}
+
+/* The form column starts below the toggle so the two never collide. */
+.login-panel {
+  padding-top: 84px;
+}
+
+/* ── Drifting gradient behind the card ──────────────────────────────────
+   Same treatment as the sidebar rail, so the sign in screen belongs to the
+   same surface rather than sitting on flat colour. */
+
+.login-screen,
+.license-screen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.login-screen::before,
+.license-screen::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: 620px;
+  height: 620px;
+  margin: -310px 0 0 -310px;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.5;
+  background: radial-gradient(circle, #2b8fe0 0%, rgba(43, 143, 224, 0) 70%);
+  animation: authDrift 32s ease-in-out infinite;
+  contain: strict;
+}
+
+body[data-app-theme="light"] .login-screen::before,
+body[data-app-theme="light"] .license-screen::before {
+  opacity: 0.32;
+  background: radial-gradient(circle, rgba(43, 143, 224, 0.85) 0%, rgba(43, 143, 224, 0) 70%);
+}
+
+.login-workspace,
+.license-workspace {
+  position: relative;
+  z-index: 1;
+}
+
+/* Travel in vw and vh so the sweep stays proportional on any window. */
+@keyframes authDrift {
+  0%   { transform: translate3d(-26vw, -14vh, 0) scale(1); }
+  25%  { transform: translate3d(24vw, -8vh, 0) scale(1.18); }
+  50%  { transform: translate3d(28vw, 16vh, 0) scale(0.94); }
+  75%  { transform: translate3d(-18vw, 18vh, 0) scale(1.1); }
+  100% { transform: translate3d(-26vw, -14vh, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-screen::before,
+  .license-screen::before {
+    animation: none;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Licence activation
+   Same two panel card as sign in: the blue side carries the brand and
+   what the licence covers, the surface side holds the code field.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.license-workspace {
+  position: relative;
+  width: min(1020px, 100%);
+  min-height: 560px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--pos-surface);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 18px 50px rgba(0, 0, 0, 0.34);
+}
+
+body[data-app-theme="light"] .license-workspace {
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 18px 50px rgba(15, 23, 42, 0.13);
+}
+
+.license-workspace .pre-auth-lang-toggle {
+  position: absolute;
+  top: 34px;
+  inset-inline-end: 34px;
+  z-index: 3;
+  height: 34px;
+  align-items: center;
+  margin: 0;
+  background: rgba(125, 136, 148, 0.16);
+}
+
+body[data-app-theme="light"] .license-workspace .pre-auth-lang-toggle {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.license-card,
+body[data-app-theme="light"] .license-card {
+  display: grid;
+  align-content: center;
+  gap: 15px;
+  padding: 84px 38px 40px;
+  border: 0;
+  border-radius: 0;
+  background: var(--pos-surface);
+  box-shadow: none;
+}
+
+body[data-app-theme="light"] .license-card {
+  background: #fff;
+}
+
+.login-pill-icon {
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+/* Two short notes on the coloured side, where sign in shows the station
+   preview. They sit on the same translucent surface as those cards. */
+.license-points {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.license-point {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.license-point strong {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.license-point span {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.license-form {
+  display: grid;
+  gap: 14px;
+}
+
+.license-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--pos-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+body[data-app-theme="light"] .license-form label {
+  color: var(--ink);
+}
+
+.license-form textarea {
+  min-height: 116px;
+  padding: 13px;
+  border: 1px solid var(--pos-line);
+  border-radius: 11px;
+  background: var(--pos-surface-2);
+  color: var(--pos-text);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+body[data-app-theme="light"] .license-form textarea {
+  border-color: var(--line);
+  background: #f8fafc;
+  color: var(--ink);
+}
+
+.license-form textarea::placeholder {
+  color: var(--pos-muted);
+  letter-spacing: 0.06em;
+}
+
+.license-form textarea:focus {
+  outline: none;
+  border-color: #1b82d6;
+  box-shadow: 0 0 0 3px rgba(27, 130, 214, 0.14);
+}
+
+@media (max-width: 920px) {
+  .license-workspace {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .license-workspace .login-context {
+    display: none;
+  }
+
+  .license-card {
+    padding: 32px 22px;
+  }
+}
+
+/* ── Language toggle: align to the brand mark, and read as a control ────
+   The brand row is taller than its 34px mark because the two text lines
+   stack, so the mark sits centred a couple of pixels lower than a toggle
+   pinned to the same top value. Matching the mark's own offset lines the
+   two up. The pill also gained a border and a raised selected state so it
+   reads as a segmented control rather than a floating grey shape. */
+
+.login-workspace .pre-auth-lang-toggle,
+.license-workspace .pre-auth-lang-toggle {
+  top: 36px;
+  height: 34px;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  border: 1px solid var(--pos-line);
+  background: var(--pos-surface-2);
+}
+
+body[data-app-theme="light"] .login-workspace .pre-auth-lang-toggle,
+body[data-app-theme="light"] .license-workspace .pre-auth-lang-toggle {
+  border-color: var(--line);
+  background: #f1f5f9;
+}
+
+.login-workspace .lang-toggle-btn,
+.license-workspace .lang-toggle-btn {
+  min-width: 34px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--pos-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+body[data-app-theme="light"] .login-workspace .lang-toggle-btn,
+body[data-app-theme="light"] .license-workspace .lang-toggle-btn {
+  color: #64748b;
+}
+
+.login-workspace .lang-toggle-btn:hover,
+.license-workspace .lang-toggle-btn:hover {
+  color: var(--pos-text);
+  background: none;
+}
+
+body[data-app-theme="light"] .login-workspace .lang-toggle-btn:hover,
+body[data-app-theme="light"] .license-workspace .lang-toggle-btn:hover {
+  color: var(--ink);
+}
+
+.login-workspace .lang-toggle-btn.selected,
+.license-workspace .lang-toggle-btn.selected,
+body[data-app-theme="light"] .login-workspace .lang-toggle-btn.selected,
+body[data-app-theme="light"] .license-workspace .lang-toggle-btn.selected {
+  background: #1b82d6;
+  color: #fff;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Language toggle, second approach
+   Floating it in the form panel's corner left it unanchored, and nudging
+   its offset never fixed that. It now lives in the brand row itself, on
+   the blue panel, so it shares a line with the product name by structure
+   rather than by a pixel value that has to be kept in sync.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.login-brand {
+  width: 100%;
+}
+
+.login-workspace .pre-auth-lang-toggle,
+.license-workspace .pre-auth-lang-toggle {
+  position: static;
+  top: auto;
+  inset-inline: auto;
+  margin-inline-start: auto;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+body[data-app-theme="light"] .login-workspace .pre-auth-lang-toggle,
+body[data-app-theme="light"] .license-workspace .pre-auth-lang-toggle {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.login-workspace .lang-toggle-btn,
+.license-workspace .lang-toggle-btn,
+body[data-app-theme="light"] .login-workspace .lang-toggle-btn,
+body[data-app-theme="light"] .license-workspace .lang-toggle-btn {
+  min-width: 32px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.login-workspace .lang-toggle-btn:hover,
+.license-workspace .lang-toggle-btn:hover,
+body[data-app-theme="light"] .login-workspace .lang-toggle-btn:hover,
+body[data-app-theme="light"] .license-workspace .lang-toggle-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.login-workspace .lang-toggle-btn.selected,
+.license-workspace .lang-toggle-btn.selected,
+body[data-app-theme="light"] .login-workspace .lang-toggle-btn.selected,
+body[data-app-theme="light"] .license-workspace .lang-toggle-btn.selected {
+  background: #fff;
+  color: #1866c4;
+}
+
+/* The form column no longer has to leave room for a floating control. */
+.login-panel,
+.license-card {
+  padding-top: 40px;
+}
+
+/* On narrow windows the blue panel is hidden, so the toggle comes back to
+   the form column rather than disappearing with it. */
+@media (max-width: 920px) {
+  .login-workspace .login-context,
+  .license-workspace .login-context {
+    display: block;
+    padding: 20px 22px;
+  }
+
+  .login-workspace .login-context .login-hero,
+  .license-workspace .login-context .login-hero,
+  .login-workspace .login-preview,
+  .license-workspace .license-points,
+  .login-workspace .login-context::after,
+  .license-workspace .login-context::after {
+    display: none;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Station preview: identical in both themes
+   The panel behind these cards is blue in either theme, so nothing here
+   should differ. The earlier rules paired a bare selector with a
+   light-theme one, and only the light half carried enough specificity to
+   beat the original state colours, which left the dark theme showing the
+   old red and amber text on the blue.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.preview-station,
+.preview-station.ready,
+.preview-station.active,
+.preview-station.paused {
+  border: 0;
+  border-inline-start: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+  animation: none;
+}
+
+.preview-station.ready {
+  background: #fff;
+}
+
+.preview-station small,
+.preview-station.active small,
+.preview-station.paused small {
+  color: rgba(255, 255, 255, 0.75);
+  font-family: inherit;
+}
+
+.preview-station strong,
+.preview-station.active strong,
+.preview-station.paused strong {
+  color: #fff;
+}
+
+.preview-station span,
+.preview-station.active span,
+.preview-station.paused span {
+  color: rgba(255, 255, 255, 0.82);
+  font-family: inherit;
+}
+
+.preview-station.ready small { color: #64748b; }
+.preview-station.ready strong { color: #0f172a; }
+.preview-station.ready span { color: #1b82d6; }
+
+/* Same for the licence notes, which sit on the same panel. */
+.license-point,
+.license-point strong,
+.license-point span {
+  border: 0;
+  box-shadow: none;
 }
