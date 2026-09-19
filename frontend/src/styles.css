@@ -8124,3 +8124,16 @@ body[data-app-theme="light"] .app-shell::before {
   padding-inline-end: 0;
   scrollbar-gutter: auto;
 }
+
+/* The filter track fades its first and last 20px with a mask, which is
+   what makes the leading chip look brushed out. The reset for it ended up
+   inside the dark-only block when layout and colour were split, so light
+   theme kept the fade. The track no longer scrolls under a mask, so it is
+   cleared for both themes. */
+
+.console-filter-track,
+body[data-app-theme="light"] .console-filter-track,
+body:not([data-app-theme="light"]) .console-filter-track {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
