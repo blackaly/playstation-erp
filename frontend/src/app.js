@@ -1252,6 +1252,14 @@ document.getElementById("inventorySearch").addEventListener("input", (event) => 
 window.addEventListener("resize", () => {
   snapshotScrollPositions();
   scheduleOverflowLimits();
+  // Positions are measured in pixels, so a reflow invalidates them.
+  LIQUID_GROUPS.forEach(({ container, item, axis }) => {
+    document.querySelectorAll(container).forEach((group) => {
+      const state = liquidState.get(group);
+      if (state) state.last = null;
+      moveLiquidIndicator(group, group.querySelector(`${item}.selected`), axis);
+    });
+  });
 });
 document.querySelectorAll(".tab").forEach((button) => {
   button.addEventListener("click", () => {
@@ -1740,6 +1748,97 @@ function enhanceNumberInputs(root = document) {
   });
 }
 
+// ── Liquid selection indicator ────────────────────────────────────────
+// One highlight per group rather than a fill on each item. It travels to
+// whichever item is selected, stretching along the axis it moves on and
+// settling back, so the selection reads as a single body of colour moving.
+const LIQUID_GROUPS = [
+  { container: ".nav-links", item: ".nav-link", axis: "y" },
+  { container: ".tabs", item: ".tab", axis: "x" },
+  { container: ".console-filter-track", item: ".console-filter", axis: "x" }
+];
+
+const liquidState = new WeakMap();
+
+function syncLiquidIndicators() {
+  LIQUID_GROUPS.forEach(({ container, item, axis }) => {
+    document.querySelectorAll(container).forEach((group) => {
+      if (!group.classList.contains("has-liquid")) {
+        group.classList.add("has-liquid");
+        const el = document.createElement("span");
+        el.className = "liquid-indicator";
+        group.prepend(el);
+        liquidState.set(group, { el, last: null });
+      }
+      moveLiquidIndicator(group, group.querySelector(`${item}.selected`), axis);
+    });
+  });
+}
+
+function moveLiquidIndicator(group, target, axis) {
+  const state = liquidState.get(group);
+  if (!state) return;
+  const { el } = state;
+
+  // Nothing selected in this group: fade out and keep the last position so
+  // the next move animates from somewhere sensible rather than the corner.
+  if (!target || target.offsetParent === null) {
+    el.classList.remove("is-visible");
+    return;
+  }
+
+  const next = {
+    x: target.offsetLeft,
+    y: target.offsetTop,
+    w: target.offsetWidth,
+    h: target.offsetHeight
+  };
+  if (!next.w || !next.h) return;
+
+  const prev = state.last;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const place = () => {
+    el.style.width = `${next.w}px`;
+    el.style.height = `${next.h}px`;
+    el.style.transform = `translate3d(${next.x}px, ${next.y}px, 0)`;
+  };
+
+  // First paint, a reduced-motion preference, or no real movement: just set it.
+  if (!prev || reduced || (prev.x === next.x && prev.y === next.y)) {
+    place();
+    el.classList.add("is-visible");
+    state.last = next;
+    return;
+  }
+
+  const distance = axis === "y" ? Math.abs(next.y - prev.y) : Math.abs(next.x - prev.x);
+  // Stretch grows with distance but is capped, so a jump across a long list
+  // does not smear the shape the length of the sidebar.
+  const stretch = Math.min(1 + distance / 260, 1.45);
+  const squash = 1 / (1 + (stretch - 1) * 0.55);
+  const midScale = axis === "y" ? `scaleY(${stretch}) scaleX(${squash})` : `scaleX(${stretch}) scaleY(${squash})`;
+
+  el.classList.add("is-visible");
+  el.animate(
+    [
+      { width: `${prev.w}px`, height: `${prev.h}px`, transform: `translate3d(${prev.x}px, ${prev.y}px, 0)` },
+      {
+        width: `${(prev.w + next.w) / 2}px`,
+        height: `${(prev.h + next.h) / 2}px`,
+        transform: `translate3d(${(prev.x + next.x) / 2}px, ${(prev.y + next.y) / 2}px, 0) ${midScale}`,
+        offset: 0.5
+      },
+      { width: `${next.w}px`, height: `${next.h}px`, transform: `translate3d(${next.x}px, ${next.y}px, 0)` }
+    ],
+    { duration: 460, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+  );
+
+  place();
+  state.last = next;
+}
+
+
 function render() {
   snapshotScrollPositions();
   applyTranslations();
@@ -1764,6 +1863,7 @@ function render() {
   checkLowStockAlerts();
   scheduleOverflowLimits();
   enhanceNumberInputs();
+  syncLiquidIndicators();
 }
 
 function renderPermissions() {

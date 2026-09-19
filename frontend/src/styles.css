@@ -7726,3 +7726,372 @@ body[data-app-theme="light"] .workspace {
     padding-inline: 16px;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Board sizing and header alignment
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* The board clipped its own overflow to keep its rounded corners, so any
+   page taller than the viewport lost its bottom with no way to reach it.
+   The shell is now exactly one viewport tall and the board scrolls
+   internally, which is what a floating panel should do. */
+
+html, body {
+  height: 100%;
+}
+
+.app-shell {
+  height: 100vh;
+  max-height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.side-nav {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.workspace {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.workspace .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--pos-bg);
+}
+
+body[data-app-theme="light"] .workspace .topbar {
+  background: var(--bg);
+}
+
+@media (max-width: 920px) {
+  .app-shell {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .workspace {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* Header alignment: the shift stats floated in the middle of the topbar,
+   so on the dashboard they sat out of line with the Cafe POS column while
+   pages without a second column had nothing to disagree with. Grouping
+   them with the actions puts their right edge on the same axis as the
+   panels beneath, on every page. */
+
+.workspace .topbar {
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+.workspace .topbar .brand-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.workspace .topbar .context-metrics {
+  order: 2;
+  margin-inline-start: auto;
+}
+
+.workspace .topbar .topbar-actions {
+  order: 3;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Liquid selection indicator
+   One highlight per group travels to the selected item instead of each
+   item drawing its own. It stretches along the direction of travel and
+   settles back, so it reads as a single body of colour moving rather than
+   a box appearing somewhere else.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.has-liquid {
+  position: relative;
+}
+
+.liquid-indicator {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 10px;
+  background: rgba(27, 130, 214, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(67, 195, 255, 0.22);
+  opacity: 0;
+  will-change: transform, width, height;
+}
+
+.liquid-indicator.is-visible {
+  opacity: 1;
+}
+
+body[data-app-theme="light"] .liquid-indicator {
+  background: rgba(27, 130, 214, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(27, 130, 214, 0.18);
+}
+
+/* Items sit above the indicator. */
+.has-liquid > .nav-link,
+.has-liquid > .tab,
+.has-liquid > .console-filter {
+  position: relative;
+  z-index: 1;
+}
+
+/* With a travelling highlight the per-item fills are redundant, and the
+   icon chip no longer fills so the indicator is the only marker. */
+.has-liquid > .nav-link.selected,
+.has-liquid > .tab.selected,
+.has-liquid > .console-filter.selected,
+body:not([data-app-theme="light"]) .has-liquid > .nav-link.selected,
+body[data-app-theme="light"] .has-liquid > .nav-link.selected,
+body:not([data-app-theme="light"]) .has-liquid > .tab.selected,
+body[data-app-theme="light"] .has-liquid > .tab.selected,
+body:not([data-app-theme="light"]) .has-liquid > .console-filter.selected,
+body[data-app-theme="light"] .has-liquid > .console-filter.selected {
+  background: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.has-liquid > .nav-link.selected .nav-icon,
+body:not([data-app-theme="light"]) .has-liquid > .nav-link.selected .nav-icon,
+body[data-app-theme="light"] .has-liquid > .nav-link.selected .nav-icon {
+  background: none;
+  box-shadow: none;
+  color: var(--ready-blue);
+}
+
+.has-liquid > .nav-link.selected,
+.has-liquid > .tab.selected,
+.has-liquid > .console-filter.selected {
+  color: var(--pos-text);
+  font-weight: 600;
+}
+
+body[data-app-theme="light"] .has-liquid > .nav-link.selected,
+body[data-app-theme="light"] .has-liquid > .tab.selected,
+body[data-app-theme="light"] .has-liquid > .console-filter.selected {
+  color: var(--ink);
+}
+
+body[data-app-theme="light"] .has-liquid > .nav-link.selected .nav-icon {
+  color: #1b82d6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-indicator {
+    transition: none !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Shadow weight, compositing cost and topbar stat size
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Dialogs and popovers were casting a 90px shadow, which reads as a heavy
+   dark halo rather than depth. Same two-layer treatment as the panels. */
+
+dialog,
+.dialog-body,
+body:not([data-app-theme="light"]) dialog,
+body[data-app-theme="light"] dialog,
+body[data-app-theme="light"] .dialog-body {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+body[data-app-theme="light"] dialog,
+body[data-app-theme="light"] .dialog-body {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 22px rgba(15, 23, 42, 0.09);
+}
+
+dialog::backdrop {
+  backdrop-filter: none;
+  background: rgba(8, 12, 17, 0.55);
+}
+
+.app-toast,
+body[data-app-theme="light"] .app-toast {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+body[data-app-theme="light"] .app-toast {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 22px rgba(15, 23, 42, 0.09);
+}
+
+/* The two blurred blobs animated continuously at a 58px blur across a
+   420px box. That is a large, permanently repainting composite layer and
+   it makes unrelated interactions feel delayed. Smaller boxes, a cheaper
+   blur, and slower travel cut the cost without losing the effect. */
+
+.app-shell::before,
+.app-shell::after {
+  filter: blur(42px);
+  will-change: auto;
+  contain: strict;
+}
+
+.app-shell::before {
+  width: 300px;
+  height: 300px;
+  animation-duration: 30s;
+}
+
+.app-shell::after {
+  width: 280px;
+  height: 320px;
+  animation-duration: 38s;
+}
+
+/* Topbar stats should read as siblings of the buttons beside them, not as
+   the largest thing in the bar. */
+
+.workspace .topbar .context-stat {
+  min-width: 0;
+  padding: 6px 12px;
+  gap: 0;
+}
+
+.workspace .topbar .context-stat span {
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+.workspace .topbar .context-stat strong,
+.workspace .topbar .revenue-stat strong {
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.workspace .topbar .context-metrics {
+  gap: 7px;
+}
+
+/* ── Liquid indicator: a solid gradient body, not a translucent wash ──── */
+
+.liquid-indicator,
+body[data-app-theme="light"] .liquid-indicator {
+  background: linear-gradient(135deg, #43c3ff 0%, #1b82d6 100%);
+  box-shadow: none;
+}
+
+.has-liquid > .nav-link.selected,
+.has-liquid > .tab.selected,
+.has-liquid > .console-filter.selected,
+body:not([data-app-theme="light"]) .has-liquid > .nav-link.selected,
+body[data-app-theme="light"] .has-liquid > .nav-link.selected,
+body:not([data-app-theme="light"]) .has-liquid > .tab.selected,
+body[data-app-theme="light"] .has-liquid > .tab.selected,
+body:not([data-app-theme="light"]) .has-liquid > .console-filter.selected,
+body[data-app-theme="light"] .has-liquid > .console-filter.selected {
+  color: #fff;
+}
+
+.has-liquid > .nav-link.selected .nav-icon,
+body:not([data-app-theme="light"]) .has-liquid > .nav-link.selected .nav-icon,
+body[data-app-theme="light"] .has-liquid > .nav-link.selected .nav-icon {
+  color: #fff;
+}
+
+.has-liquid > .console-filter.selected strong {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Selected icon chip, and POS tab alignment
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* The chip keeps a fill on the selected row. Since the travelling shape is
+   solid blue, the chip reads as a lighter panel on top of it rather than a
+   second blue block. */
+
+.has-liquid > .nav-link.selected .nav-icon,
+body:not([data-app-theme="light"]) .has-liquid > .nav-link.selected .nav-icon,
+body[data-app-theme="light"] .has-liquid > .nav-link.selected .nav-icon {
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+/* The tab group was still inline-flex from the original stylesheet, so it
+   sized to its content while the tabs inside asked to grow. That left them
+   sitting at an odd width and hanging below the group's own padding box. */
+
+.tabs {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  box-sizing: border-box;
+}
+
+.tabs > .tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Sidebar gradient: one blob
+   The second, lighter blob is gone. The remaining one carries the site
+   blue and its travel now spans the height the pair used to cover, so the
+   whole rail still gets light rather than only the top third.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.app-shell::after {
+  content: none;
+  display: none;
+}
+
+.app-shell::before {
+  top: -120px;
+  inset-inline-start: -80px;
+  width: 340px;
+  height: 340px;
+  opacity: 0.9;
+  filter: blur(46px);
+  background: radial-gradient(circle, #2b8fe0 0%, rgba(43, 143, 224, 0) 70%);
+  animation: sidebarSweep 34s ease-in-out infinite;
+}
+
+body[data-app-theme="light"] .app-shell::before {
+  opacity: 0.45;
+  background: radial-gradient(circle, rgba(43, 143, 224, 0.8) 0%, rgba(43, 143, 224, 0) 70%);
+}
+
+/* vh units keep the sweep proportional to the window, so it reaches the
+   foot of the rail on a short laptop screen and a tall monitor alike. */
+@keyframes sidebarSweep {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  20%  { transform: translate3d(70px, 22vh, 0) scale(1.16); }
+  40%  { transform: translate3d(10px, 48vh, 0) scale(0.94); }
+  60%  { transform: translate3d(80px, 74vh, 0) scale(1.2); }
+  80%  { transform: translate3d(20px, 40vh, 0) scale(1.02); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
