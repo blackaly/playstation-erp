@@ -8911,3 +8911,68 @@ body[data-app-theme="light"] .license-form textarea {
     padding: 32px 22px;
   }
 }
+
+/* ── Language toggle: align to the brand mark, and read as a control ────
+   The brand row is taller than its 34px mark because the two text lines
+   stack, so the mark sits centred a couple of pixels lower than a toggle
+   pinned to the same top value. Matching the mark's own offset lines the
+   two up. The pill also gained a border and a raised selected state so it
+   reads as a segmented control rather than a floating grey shape. */
+
+.login-workspace .pre-auth-lang-toggle,
+.license-workspace .pre-auth-lang-toggle {
+  top: 36px;
+  height: 34px;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  border: 1px solid var(--pos-line);
+  background: var(--pos-surface-2);
+}
+
+body[data-app-theme="light"] .login-workspace .pre-auth-lang-toggle,
+body[data-app-theme="light"] .license-workspace .pre-auth-lang-toggle {
+  border-color: var(--line);
+  background: #f1f5f9;
+}
+
+.login-workspace .lang-toggle-btn,
+.license-workspace .lang-toggle-btn {
+  min-width: 34px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--pos-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+body[data-app-theme="light"] .login-workspace .lang-toggle-btn,
+body[data-app-theme="light"] .license-workspace .lang-toggle-btn {
+  color: #64748b;
+}
+
+.login-workspace .lang-toggle-btn:hover,
+.license-workspace .lang-toggle-btn:hover {
+  color: var(--pos-text);
+  background: none;
+}
+
+body[data-app-theme="light"] .login-workspace .lang-toggle-btn:hover,
+body[data-app-theme="light"] .license-workspace .lang-toggle-btn:hover {
+  color: var(--ink);
+}
+
+.login-workspace .lang-toggle-btn.selected,
+.license-workspace .lang-toggle-btn.selected,
+body[data-app-theme="light"] .login-workspace .lang-toggle-btn.selected,
+body[data-app-theme="light"] .license-workspace .lang-toggle-btn.selected {
+  background: #1b82d6;
+  color: #fff;
+}
