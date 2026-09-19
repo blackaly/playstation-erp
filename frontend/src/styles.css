@@ -8109,3 +8109,18 @@ body[data-app-theme="light"] .app-shell::before {
   inset-inline-end: auto;
   margin: 0;
 }
+
+/* The POS column used to scroll on its own, so it reserved a scrollbar
+   gutter and an end padding. The board scrolls as a whole now, so that
+   reserved strip only pulled the column short of the topbar's right edge,
+   which is the misalignment between the shift stats and the Cafe POS
+   panel. It follows the page like any other column. */
+
+.dashboard-cafe-stack {
+  max-height: none;
+  overflow: visible;
+  position: static;
+  top: auto;
+  padding-inline-end: 0;
+  scrollbar-gutter: auto;
+}
