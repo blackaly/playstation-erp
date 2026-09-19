@@ -29,6 +29,43 @@ function themeIcon(name) {
   return `<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${THEME_ICONS[name]}</svg></span>`;
 }
 
+// Password reveal. The icon shows the action rather than the current state:
+// an open eye while hidden means "show it", a struck-through eye means
+// "hide it again", which is the convention people already expect.
+const REVEAL_ICONS = {
+  show: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+  hide: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.7 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.6 3.7M6.6 6.6A18.5 18.5 0 0 0 2 12s3.6 7 10 7a10.9 10.9 0 0 0 5.4-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></svg>'
+};
+
+function setupPasswordReveal(button, input) {
+  if (!button || !input) return;
+  const paint = () => {
+    const hidden = input.type === "password";
+    button.innerHTML = REVEAL_ICONS[hidden ? "show" : "hide"];
+    const label = t(hidden ? "showPassword" : "hidePassword");
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", label);
+    button.setAttribute("aria-pressed", String(!hidden));
+  };
+  button.addEventListener("click", () => {
+    input.type = input.type === "password" ? "text" : "password";
+    paint();
+    input.focus();
+  });
+  // Never leave a password on screen once the form is done with.
+  input.form?.addEventListener("submit", () => {
+    input.type = "password";
+    paint();
+  });
+  button.dataset.revealPaint = "1";
+  return paint;
+}
+
+const repaintLoginReveal = setupPasswordReveal(
+  document.getElementById("loginPasswordToggle"),
+  document.getElementById("loginPassword")
+);
+
 const APP_PAGES = {
   pos: new Set(["dashboard"]),
   admin: new Set(["inventory", "reports", "playstationReport", "itemsSales", "itemsBalance", "purchases", "expenses", "settings"])
@@ -175,6 +212,10 @@ const translations = {
     licenseCode: "كود الترخيص",
     activateLicense: "تفعيل",
     invalidLicense: "كود الترخيص غير صحيح أو منتهي.",
+    showPassword: "إظهار كلمة المرور",
+    hidePassword: "إخفاء كلمة المرور",
+    loginHeroTitle: "أدر الكافيه بالكامل",
+    loginHeroSubtitle: "الجلسات والمخزون والورديات في مكان واحد.",
     systemReady: "النظام جاهز لبدء الوردية",
     secureAccess: "دخول آمن",
     authorizedOnly: "مخصص للموظفين المصرح لهم فقط",
@@ -639,6 +680,10 @@ const translations = {
     licenseCode: "License Code",
     activateLicense: "Activate",
     invalidLicense: "The license code is invalid or expired.",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    loginHeroTitle: "Run the whole cafe",
+    loginHeroSubtitle: "Sessions, stock and shifts in one place.",
     systemReady: "System ready to start a shift",
     secureAccess: "Secure Access",
     authorizedOnly: "Authorized employees only",
@@ -1896,6 +1941,7 @@ function applyLanguage() {
   document.documentElement.dir = state.language === "ar" ? "rtl" : "ltr";
   applyTranslations();
   renderThemeToggle();
+  repaintLoginReveal?.();
 }
 
 function applyTranslations() {

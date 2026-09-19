@@ -8137,3 +8137,524 @@ body:not([data-app-theme="light"]) .console-filter-track {
   -webkit-mask-image: none;
   mask-image: none;
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Sign in and licence screens
+   One rounded card floating on the page: a blue gradient panel carrying
+   the brand and the station preview, and a clean surface holding the
+   form. Both themes share the layout; only the form side changes colour.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.login-screen,
+.license-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: #0a0c0f;
+}
+
+body[data-app-theme="light"] .login-screen,
+body[data-app-theme="light"] .license-screen {
+  background: #eef2f7;
+}
+
+.login-workspace {
+  width: min(1020px, 100%);
+  min-height: 596px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+  overflow: hidden;
+  border: 0;
+  border-radius: 26px;
+  background: var(--pos-surface);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 18px 50px rgba(0, 0, 0, 0.34);
+}
+
+body[data-app-theme="light"] .login-workspace {
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 18px 50px rgba(15, 23, 42, 0.13);
+}
+
+/* ── Left panel ─────────────────────────────────────────────────────── */
+
+.login-context,
+body[data-app-theme="light"] .login-context {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-content: stretch;
+  gap: 0;
+  padding: 34px;
+  border: 0;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(145deg, #1866c4 0%, #1b82d6 42%, #45c6ff 100%);
+}
+
+.login-context::after {
+  content: "";
+  position: absolute;
+  inset: auto -20% -35% -10%;
+  height: 70%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 30% 100%, rgba(255, 255, 255, 0.28), transparent 62%);
+}
+
+.login-brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.login-brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  color: #1866c4;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.login-brand strong,
+body[data-app-theme="light"] .login-brand strong {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.login-brand small,
+body[data-app-theme="light"] .login-brand small {
+  margin-top: 1px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+}
+
+.login-hero {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  display: grid;
+  gap: 12px;
+  padding-bottom: 26px;
+}
+
+.login-pill {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.login-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7ef0c0;
+}
+
+.login-hero h2,
+body[data-app-theme="light"] .login-hero h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.login-hero p,
+body[data-app-theme="light"] .login-hero p {
+  margin: 0;
+  max-width: 34ch;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* ── Station preview ────────────────────────────────────────────────── */
+
+.login-preview {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.preview-station,
+.preview-station.active,
+.preview-station.paused,
+body[data-app-theme="light"] .preview-station {
+  min-height: 116px;
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  padding: 13px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+  animation: none;
+}
+
+/* The first card is picked out, the way the current step is in the
+   reference, so the row reads as one highlighted and two waiting. */
+.preview-station.ready,
+body[data-app-theme="light"] .preview-station.ready {
+  background: #fff;
+}
+
+.preview-station small,
+body[data-app-theme="light"] .preview-station small {
+  color: rgba(255, 255, 255, 0.75);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.preview-station strong,
+body[data-app-theme="light"] .preview-station strong {
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.preview-station span,
+body[data-app-theme="light"] .preview-station span {
+  color: rgba(255, 255, 255, 0.82);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.preview-station.ready small,
+body[data-app-theme="light"] .preview-station.ready small { color: #64748b; }
+.preview-station.ready strong,
+body[data-app-theme="light"] .preview-station.ready strong { color: #0f172a; }
+.preview-station.ready span,
+body[data-app-theme="light"] .preview-station.ready span { color: #1b82d6; }
+
+/* ── Form panel ─────────────────────────────────────────────────────── */
+
+.login-panel,
+body[data-app-theme="light"] .login-panel {
+  width: auto;
+  display: grid;
+  align-content: center;
+  gap: 15px;
+  padding: 40px 38px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--pos-surface);
+  color: var(--pos-text);
+}
+
+body[data-app-theme="light"] .login-panel {
+  background: #fff;
+  color: var(--ink);
+}
+
+.pre-auth-lang-toggle {
+  justify-self: end;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  margin-bottom: 2px;
+  border-radius: 9px;
+  background: rgba(125, 136, 148, 0.14);
+}
+
+.lang-toggle-btn {
+  min-height: 0;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--pos-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.lang-toggle-btn.selected {
+  background: #1b82d6;
+  border-color: transparent;
+  color: #fff;
+}
+
+.login-logo {
+  justify-self: start;
+  width: min(128px, 46%);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.login-heading {
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.login-kicker {
+  color: #1b82d6;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.login-panel h1,
+body[data-app-theme="light"] .login-panel h1 {
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.login-panel p,
+body[data-app-theme="light"] .login-panel p {
+  color: var(--pos-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+body[data-app-theme="light"] .login-panel p {
+  color: #64748b;
+}
+
+.login-panel label,
+body[data-app-theme="light"] .login-panel label {
+  gap: 6px;
+  color: var(--pos-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+body[data-app-theme="light"] .login-panel label {
+  color: var(--ink);
+}
+
+.login-input,
+body[data-app-theme="light"] .login-input {
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  min-height: 46px;
+  border: 1px solid var(--pos-line);
+  border-radius: 11px;
+  background: var(--pos-surface-2);
+}
+
+body[data-app-theme="light"] .login-input {
+  border-color: var(--line);
+  background: #f8fafc;
+}
+
+.login-input:focus-within {
+  border-color: #1b82d6;
+  box-shadow: 0 0 0 3px rgba(27, 130, 214, 0.14);
+}
+
+.login-input > span {
+  display: grid;
+  place-items: center;
+  color: var(--pos-muted);
+}
+
+.login-input:focus-within > span {
+  color: #1b82d6;
+}
+
+.login-input input {
+  min-height: 44px;
+  padding-inline: 0 12px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+}
+
+.login-submit,
+body[data-app-theme="light"] .login-submit {
+  min-height: 46px;
+  margin-top: 4px;
+  border-radius: 11px;
+  background: #1b82d6;
+  border-color: #1b82d6;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.login-submit:hover {
+  background: #1670bb;
+  border-color: #1670bb;
+}
+
+.login-footnote,
+body[data-app-theme="light"] .login-footnote {
+  margin-top: 2px;
+  color: var(--pos-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.login-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: rgba(211, 63, 77, 0.12);
+  color: #ff9ba4;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+body[data-app-theme="light"] .login-error {
+  background: #fff1f0;
+  color: #b42318;
+}
+
+/* ── Licence card ───────────────────────────────────────────────────── */
+
+.license-workspace {
+  width: min(520px, 100%);
+}
+
+.license-card,
+body[data-app-theme="light"] .license-card {
+  gap: 15px;
+  padding: 36px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--pos-surface);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 18px 50px rgba(0, 0, 0, 0.34);
+}
+
+body[data-app-theme="light"] .license-card {
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 18px 50px rgba(15, 23, 42, 0.13);
+}
+
+.license-form textarea {
+  border-radius: 11px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+@media (max-width: 920px) {
+  .login-workspace {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .login-context {
+    display: none;
+  }
+
+  .login-panel {
+    min-height: 0;
+    padding: 32px 22px;
+  }
+}
+
+/* The Raqmna mark is dark artwork on transparency, so it needs a light
+   plate to stay legible on the dark form panel. On the light panel it sits
+   directly on the surface with no plate. */
+
+.login-logo,
+body[data-app-theme="light"] .login-logo {
+  justify-self: start;
+  width: auto;
+  height: 40px;
+  max-width: 62%;
+  object-fit: contain;
+  object-position: left center;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+html[dir="rtl"] .login-logo {
+  justify-self: end;
+  object-position: right center;
+}
+
+body[data-app-theme="light"] .login-logo {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  height: 42px;
+}
+
+.license-card .login-logo {
+  justify-self: center;
+  object-position: center;
+}
+
+/* ── Password reveal ────────────────────────────────────────────────── */
+
+.login-input.has-reveal,
+body[data-app-theme="light"] .login-input.has-reveal {
+  grid-template-columns: 38px minmax(0, 1fr) 42px;
+}
+
+.reveal-toggle {
+  width: 42px;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--pos-muted);
+  cursor: pointer;
+}
+
+.reveal-toggle:hover {
+  color: var(--pos-text);
+  background: none;
+}
+
+.reveal-toggle:focus-visible {
+  outline: 2px solid #1b82d6;
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+body[data-app-theme="light"] .reveal-toggle {
+  background: none;
+  border: 0;
+  color: #64748b;
+}
+
+body[data-app-theme="light"] .reveal-toggle:hover {
+  color: var(--ink);
+  background: none;
+}
+
+.reveal-toggle[aria-pressed="true"] {
+  color: #1b82d6;
+}

@@ -42,7 +42,11 @@
               <small data-i18n="posSystem">نظام الكافيه</small>
             </div>
           </div>
-          <div class="login-status"><span></span><span data-i18n="systemReady">النظام جاهز لبدء الوردية</span></div>
+          <div class="login-hero">
+            <span class="login-pill"><span class="login-pill-dot"></span><span data-i18n="systemReady">النظام جاهز لبدء الوردية</span></span>
+            <h2 data-i18n="loginHeroTitle">أدر الكافيه بالكامل</h2>
+            <p data-i18n="loginHeroSubtitle">الجلسات والمخزون والورديات في مكان واحد.</p>
+          </div>
           <div class="login-preview" aria-hidden="true">
             <div class="preview-station ready"><small>PS5</small><strong>Room 1</strong><span>READY</span></div>
             <div class="preview-station active"><small>PS5</small><strong>VIP Room</strong><span>01:24:15</span></div>
@@ -62,14 +66,14 @@
           </div>
           <label>
             <span data-i18n="username">اسم المستخدم</span>
-            <div class="login-input"><span>◎</span><input id="loginUsername" autocomplete="username" required /></div>
+            <div class="login-input"><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><input id="loginUsername" autocomplete="username" required /></div>
           </label>
           <label>
             <span data-i18n="password">كلمة المرور</span>
-            <div class="login-input"><span>●</span><input id="loginPassword" type="password" autocomplete="current-password" required /></div>
+            <div class="login-input has-reveal"><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><input id="loginPassword" type="password" autocomplete="current-password" required /><button type="button" class="reveal-toggle" id="loginPasswordToggle" aria-pressed="false"></button></div>
           </label>
           <p class="login-error hidden" id="loginError"></p>
-          <button class="primary login-submit"><span>→</span><span data-i18n="login">دخول</span></button>
+          <button class="primary login-submit"><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span data-i18n="login">دخول</span></button>
           <small class="login-footnote" data-i18n="authorizedOnly">مخصص للموظفين المصرح لهم فقط</small>
         </form>
       </section>
